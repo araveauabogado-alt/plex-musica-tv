@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Plex Música TV</string>
+    <string name="app_name">Surco TV</string>
 
     <string name="link_title">Vincular con tu cuenta Plex</string>
     <string name="link_step1">En tu teléfono o computador entra a</string>
