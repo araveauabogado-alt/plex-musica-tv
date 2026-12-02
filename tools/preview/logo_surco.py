@@ -9,6 +9,8 @@ RES=REPO+"/app/src/main/res"; FD=RES+"/font/"
 MINT=(159,227,198); BG=(14,15,17)
 # Geometría del logo de Surco en un lienzo de 512: anillos r=151 y r=81 (trazo 28) y punto r=28.
 RINGS=[(151,28),(81,28)]; DOT=28
+# Satélite: círculo pequeño afuera del anillo, a las 11 (centro a 199 del centro, r=16).
+SAT=(256-99.5,256-172.3,16)
 
 def draw_logo(img,cx,cy,scale,color=MINT):
     S=4; W,H=img.size; m=Image.new("L",(W*S,H*S),0); d=ImageDraw.Draw(m)
@@ -16,13 +18,17 @@ def draw_logo(img,cx,cy,scale,color=MINT):
         ro=(r+sw/2)*scale*S; ri=(r-sw/2)*scale*S
         d.ellipse((cx*S-ro,cy*S-ro,cx*S+ro,cy*S+ro),fill=255); d.ellipse((cx*S-ri,cy*S-ri,cx*S+ri,cy*S+ri),fill=0)
     rd=DOT*scale*S; d.ellipse((cx*S-rd,cy*S-rd,cx*S+rd,cy*S+rd),fill=255)
+    sx=cx+(SAT[0]-256)*scale; sy=cy+(SAT[1]-256)*scale; rs=SAT[2]*scale*S
+    d.ellipse((sx*S-rs,sy*S-rs,sx*S+rs,sy*S+rs),fill=255)
     m=m.resize((W,H),Image.LANCZOS); img.paste(color,(0,0),m)
 
 def vec_logo(cx,cy,scale):
     """pathData de Android: anillos como dos círculos (evenodd) + punto."""
     def circ(r): return f"M{cx-r:.2f},{cy:.2f}a{r:.2f},{r:.2f} 0 1,0 {2*r:.2f},0a{r:.2f},{r:.2f} 0 1,0 {-2*r:.2f},0Z"
     p="".join(circ((r+sw/2)*scale)+circ((r-sw/2)*scale) for r,sw in RINGS)
-    return p, circ(DOT*scale)
+    def circ_at(x,y,r): return f"M{x-r:.2f},{y:.2f}a{r:.2f},{r:.2f} 0 1,0 {2*r:.2f},0a{r:.2f},{r:.2f} 0 1,0 {-2*r:.2f},0Z"
+    sat=circ_at(cx+(SAT[0]-256)*scale, cy+(SAT[1]-256)*scale, SAT[2]*scale)
+    return p, circ(DOT*scale)+sat
 
 def launcher_png(px):
     S=px*4; im=Image.new("RGB",(S,S),BG); draw_logo(im,S/2,S/2,S*0.62/512)
@@ -35,16 +41,16 @@ def banner(w,h):
         t=x/W; d.line([(x,0),(x,H)],fill=(int(24-10*t),int(27-11*t),int(30-12*t)))
     draw_logo(im,W*0.2,H/2,H*0.5/330)
     d=ImageDraw.Draw(im)
-    fb=ImageFont.truetype(FD+"dmsans_bold.ttf",int(H*0.235)); fr=ImageFont.truetype(FD+"dmsans_medium.ttf",int(H*0.105))
+    fb=ImageFont.truetype(FD+"dmsans_bold.ttf",int(H*0.22)); fr=ImageFont.truetype(FD+"dmsans_medium.ttf",int(H*0.085))
     x=W*0.39
-    d.text((x,H*0.5),"Música",font=fb,fill=(255,255,255),anchor="ls")
-    d.text((x+2,H*0.5+H*0.06),"PARA PLEX · TV",font=fr,fill=MINT,anchor="lt")
+    d.text((x,H*0.52),"Surco TV",font=fb,fill=(255,255,255),anchor="ls")
+    d.text((x+2,H*0.52+H*0.06),"POWERED BY PLEX",font=fr,fill=MINT,anchor="lt")
     return im.resize((w,h),Image.LANCZOS)
 
 def preview():
     W,H=1280,720; im=Image.new("RGB",(W,H),(18,18,18)); d=ImageDraw.Draw(im)
     f=ImageFont.truetype(FD+"dmsans_medium.ttf",22); fb=ImageFont.truetype(FD+"dmsans_bold.ttf",30)
-    d.text((60,50),"Plex Música TV con el logo provisional de Surco",font=fb,fill=(240,240,240))
+    d.text((60,50),"Surco TV - Powered by Plex (logo provisional)",font=fb,fill=(240,240,240))
     # fila de inicio de Android TV
     d.text((60,120),"Inicio de Android TV (banner 320×180)",font=f,fill=(170,170,170))
     x=60
@@ -57,12 +63,14 @@ def preview():
     ic=launcher_png(192); im.paste(ic,(60,440),ic)
     ic2=launcher_png(96); im.paste(ic2,(280,488),ic2)
     ic3=launcher_png(48); im.paste(ic3,(400,512),ic3)
+    d.text((156,645),"Surco TV",font=f,fill=(230,230,230),anchor="mt")
+    d.text((60,685),"Barra de reproducción: «Surco TV · artista · álbum»",font=f,fill=(170,170,170))
     # pantalla de vinculación
     d.text((560,400),"Pantalla de vinculación (ic_logo)",font=f,fill=(170,170,170))
     d.rounded_rectangle((560,440,1220,660),radius=12,fill=(18,18,18),outline=(50,50,54),width=2)
     draw_logo(im,640,550,96/512)
-    d.text((710,515),"Vincular con Plex",font=fb,fill=(240,240,240))
-    d.text((710,560),"Ingresa el código en plex.tv/link",font=f,fill=(170,170,170))
+    d.text((710,515),"Surco TV",font=fb,fill=(240,240,240))
+    d.text((710,560),"Powered by Plex",font=f,fill=(170,170,170))
     im.save("/tmp/surco-tv-preview.png")
 
 def aplicar():
