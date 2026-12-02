@@ -9,8 +9,8 @@ RES=REPO+"/app/src/main/res"; FD=RES+"/font/"
 MINT=(159,227,198); BG=(14,15,17)
 # Geometría del logo de Surco en un lienzo de 512: anillos r=151 y r=81 (trazo 28) y punto r=28.
 RINGS=[(151,28),(81,28)]; DOT=28
-# Satélite: círculo pequeño afuera del anillo, a las 11 (centro a 199 del centro, r=16).
-SAT=(256-99.5,256-172.3,16)
+# Satélite: círculo afuera del anillo, a las 11, del mismo tamaño que el punto central (r=28, centro a 211).
+SAT=(150.5,73.3,28)
 
 def draw_logo(img,cx,cy,scale,color=MINT):
     S=4; W,H=img.size; m=Image.new("L",(W*S,H*S),0); d=ImageDraw.Draw(m)
