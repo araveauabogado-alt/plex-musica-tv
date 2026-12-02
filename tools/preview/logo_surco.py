@@ -43,7 +43,11 @@ def banner(w,h):
     d=ImageDraw.Draw(im)
     fb=ImageFont.truetype(FD+"dmsans_bold.ttf",int(H*0.22)); fr=ImageFont.truetype(FD+"dmsans_medium.ttf",int(H*0.085))
     x=W*0.39
-    d.text((x,H*0.52),"Surco TV",font=fb,fill=(255,255,255),anchor="ls")
+    # "Surco TV" del logotipo (Shin Maru Go Pro Heavy en trazos, sin la fuente)
+    import subprocess, io
+    svgp=os.path.join(os.path.dirname(__file__),"surco-texto-tv.svg"); vb=[float(v) for v in open(svgp).read().split('viewBox="')[1].split('"')[0].split()]
+    th=int(min(H*0.20,(W*0.56)/(vb[2]/vb[3]))); png=subprocess.run(["rsvg-convert","-h",str(th),os.path.join(os.path.dirname(__file__),"surco-texto-tv.svg")],capture_output=True,check=True).stdout
+    t=Image.open(io.BytesIO(png)).convert("RGBA"); im.paste(t,(int(x),int(H*0.52-th*0.97)),t)
     d.text((x+2,H*0.52+H*0.06),"POWERED BY PLEX",font=fr,fill=MINT,anchor="lt")
     return im.resize((w,h),Image.LANCZOS)
 
