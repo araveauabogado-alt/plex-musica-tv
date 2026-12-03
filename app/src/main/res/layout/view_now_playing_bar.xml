@@ -12,6 +12,7 @@
         android:contentDescription="@string/bar_open"
         android:focusable="true"
         android:foreground="@drawable/bar_art_focus"
+        android:tag="acc:artfocus"
         android:scaleType="centerCrop" />
 
     <LinearLayout
@@ -27,7 +28,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
-            android:fontFamily="@font/dmsans_medium"
+            android:fontFamily="@font/biz_bold"
             android:singleLine="true"
             android:textColor="@color/text"
             android:textSize="17sp" />

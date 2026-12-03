@@ -4,6 +4,7 @@
     android:layout_height="wrap_content"
     android:layout_margin="2dp"
     android:background="@drawable/row_bg"
+    android:tag="acc:row"
     android:clickable="true"
     android:focusable="true"
     android:gravity="center_vertical"

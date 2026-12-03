@@ -4,7 +4,7 @@ import os
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 REPO=os.path.abspath(os.path.join(os.path.dirname(__file__),"..",".."))
 RES=REPO+"/app/src/main/res"
-FD=RES+"/font/"
+FD=REPO+"/tools/preview/fonts/"
 HEIGHTS=[1.0,0.84,0.68,0.52,0.36,0.2]   # play apuntando a la derecha
 ORANGE1=(255,190,60); ORANGE2=(229,130,13)
 

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Surco TV</string>
+    <string name="app_name">Surco</string>
 
     <string name="link_title">Vincular con tu cuenta Plex</string>
     <string name="link_step1">En tu teléfono o computador entra a</string>
@@ -14,6 +14,20 @@
     <string name="error_auto_retry">Error: %1$s. Reintentando…</string>
 
     <string name="tab_home">Inicio</string>
+    <string name="tab_settings">Ajustes</string>
+    <string name="for_plex_prefix">para </string>
+    <string name="settings_title">Ajustes</string>
+    <string name="accent_title">Reflejos</string>
+    <string name="accent_hint">Ámbar por omisión. También puedes ingresar un color HEX con el control.</string>
+    <string name="accent_amber">Ámbar</string>
+    <string name="accent_amber_note">por omisión</string>
+    <string name="accent_custom">Personalizado</string>
+    <string name="accent_delete">Borrar</string>
+    <string name="accent_preview">Vista previa</string>
+    <string name="accent_using_amber">Usando ámbar</string>
+    <string name="accent_missing">Faltan dígitos: se usa ámbar mientras tanto</string>
+    <string name="accent_dark">Poco contraste: se aclara para los botones</string>
+    <string name="accent_applied">Color aplicado</string>
     <string name="tab_artists">Artistas</string>
     <string name="home_releases">Lanzamientos recientes</string>
     <string name="home_played">Reproducciones recientes</string>

@@ -4,6 +4,7 @@
     android:layout_height="36dp"
     android:layout_marginEnd="4dp"
     android:background="@drawable/btn_bg"
+    android:tag="acc:btn"
     android:clickable="true"
     android:focusable="true"
     android:gravity="center"

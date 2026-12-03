@@ -33,13 +33,13 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 /** Pantalla "Reproduciendo": carátula grande y controles. */
-class NowPlayingActivity : AppCompatActivity() {
+class NowPlayingActivity : SurcoActivity() {
     private var controller: MediaController? = null
     private val handler = Handler(Looper.getMainLooper())
     private var lastArt: Uri? = null
 
-    private val defaultBg = 0xFF121212.toInt()
-    private val defaultAccent = 0xFFE5A00D.toInt()
+    private val defaultBg = 0xFF0E0F11.toInt()
+    private val defaultAccent get() = Accent.color
     private var currentBg = defaultBg
     private var currentBg2 = 0xFF0A0A0A.toInt()
     private var currentAccent = defaultAccent

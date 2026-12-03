@@ -26,7 +26,7 @@ import coil.request.ImageRequest
  *
  * Control: ◀ ▶ cambia de estilo, OK pausa o reanuda, ▲ ▼ muestran la información, Atrás vuelve.
  */
-class VisualizerActivity : AppCompatActivity() {
+class VisualizerActivity : SurcoActivity() {
     private lateinit var vis: VisualizerView
     private lateinit var info: TextView
     private lateinit var title: TextView

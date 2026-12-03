@@ -18,7 +18,7 @@ import androidx.recyclerview.widget.RecyclerView
 import coil.load
 
 /** Cola de reproducción: la canción actual y las que vienen, en el orden real (también en aleatorio). */
-class QueueActivity : AppCompatActivity() {
+class QueueActivity : SurcoActivity() {
     private var controller: MediaController? = null
     private lateinit var list: RecyclerView
     private lateinit var status: TextView
@@ -143,7 +143,7 @@ class QueueAdapter(
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
-        VH(LayoutInflater.from(parent.context).inflate(R.layout.item_queue, parent, false))
+        VH(LayoutInflater.from(parent.context).inflate(R.layout.item_queue, parent, false).also { Accent.apply(it) })
 
     override fun onBindViewHolder(holder: VH, position: Int) {
         val md = items[position].mediaMetadata
@@ -157,7 +157,7 @@ class QueueAdapter(
         }
         val current = position == 0
         holder.badge.visibility = if (current) View.VISIBLE else View.GONE
-        holder.title.setTextColor(ctx.getColor(if (current) R.color.accent else R.color.text))
+        holder.title.setTextColor(if (current) Accent.color else ctx.getColor(R.color.text))
         holder.itemView.setOnClickListener { onClick(holder.bindingAdapterPosition) }
         holder.itemView.setOnLongClickListener {
             onLongClick(holder.bindingAdapterPosition)

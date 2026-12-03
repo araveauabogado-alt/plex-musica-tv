@@ -10,7 +10,7 @@ import kotlin.math.abs
  * para que ambas pantallas tengan exactamente el mismo fondo.
  */
 object ArtColors {
-    const val DEFAULT_BG = 0xFF121212.toInt()
+    const val DEFAULT_BG = 0xFF0E0F11.toInt()
     const val DEFAULT_BG2 = 0xFF0A0A0A.toInt()
     const val DEFAULT_ACCENT = 0xFFE5A00D.toInt()
 

@@ -184,6 +184,7 @@ class CardAdapter(
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
         val v = LayoutInflater.from(parent.context).inflate(R.layout.item_card, parent, false)
+        Accent.apply(v)
         v.onFocusChangeListener = Ui.focusScale
         if (fixedWidthPx > 0) v.layoutParams = v.layoutParams.apply { width = fixedWidthPx }
         return VH(v)
@@ -223,7 +224,7 @@ class TrackAdapter(
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
-        VH(LayoutInflater.from(parent.context).inflate(R.layout.item_track, parent, false))
+        VH(LayoutInflater.from(parent.context).inflate(R.layout.item_track, parent, false).also { Accent.apply(it) })
 
     override fun onBindViewHolder(holder: VH, position: Int) {
         val item = items[position]
@@ -250,7 +251,7 @@ class TextAdapter(
     class VH(val text: TextView) : RecyclerView.ViewHolder(text)
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
-        VH(LayoutInflater.from(parent.context).inflate(R.layout.item_text, parent, false) as TextView)
+        VH((LayoutInflater.from(parent.context).inflate(R.layout.item_text, parent, false) as TextView).also { Accent.apply(it) })
 
     override fun onBindViewHolder(holder: VH, position: Int) {
         holder.text.text = labels[position]

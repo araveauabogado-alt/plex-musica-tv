@@ -1,6 +1,6 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
     <!-- Logo provisional de Surco -->
-    <path android:fillType="evenOdd" android:fillColor="#FF9FE3C6" android:pathData="M32.00,54.00a22.00,22.00 0 1,0 44.00,0a22.00,22.00 0 1,0 -44.00,0ZM35.73,54.00a18.27,18.27 0 1,0 36.53,0a18.27,18.27 0 1,0 -36.53,0ZM41.33,54.00a12.67,12.67 0 1,0 25.33,0a12.67,12.67 0 1,0 -25.33,0ZM45.07,54.00a8.93,8.93 0 1,0 17.87,0a8.93,8.93 0 1,0 -17.87,0Z" />
-    <path android:fillColor="#FF9FE3C6" android:pathData="M50.27,54.00a3.73,3.73 0 1,0 7.47,0a3.73,3.73 0 1,0 -7.47,0ZM36.20,29.64a3.73,3.73 0 1,0 7.47,0a3.73,3.73 0 1,0 -7.47,0Z" />
+    <path android:fillType="evenOdd" android:fillColor="#FFFFFFFF" android:pathData="M32.00,54.00a22.00,22.00 0 1,0 44.00,0a22.00,22.00 0 1,0 -44.00,0ZM35.73,54.00a18.27,18.27 0 1,0 36.53,0a18.27,18.27 0 1,0 -36.53,0ZM41.33,54.00a12.67,12.67 0 1,0 25.33,0a12.67,12.67 0 1,0 -25.33,0ZM45.07,54.00a8.93,8.93 0 1,0 17.87,0a8.93,8.93 0 1,0 -17.87,0Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M50.27,54.00a3.73,3.73 0 1,0 7.47,0a3.73,3.73 0 1,0 -7.47,0ZM36.20,29.64a3.73,3.73 0 1,0 7.47,0a3.73,3.73 0 1,0 -7.47,0Z" />
 </vector>

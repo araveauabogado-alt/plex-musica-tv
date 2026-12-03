@@ -34,6 +34,7 @@
         <activity android:name=".BrowseActivity" android:exported="false" />
         <activity android:name=".TracksActivity" android:exported="false" />
         <activity android:name=".QueueActivity" android:exported="false" />
+        <activity android:name=".SettingsActivity" android:exported="false" />
         <activity
             android:name=".VisualizerActivity"
             android:exported="false"

@@ -32,7 +32,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="14dp"
-            android:fontFamily="@font/dmsans_medium"
+            android:fontFamily="@font/biz_bold"
             android:shadowColor="#CC000000"
             android:shadowRadius="6"
             android:textColor="#FFFFFFFF"

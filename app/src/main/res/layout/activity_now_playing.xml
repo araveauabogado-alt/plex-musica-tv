@@ -42,6 +42,7 @@
             android:layout_marginTop="6dp"
             android:singleLine="true"
             android:textColor="@color/accent"
+            android:tag="acc:text"
             android:textSize="20sp" />
 
         <TextView
@@ -58,7 +59,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:background="@drawable/audio_info_bg"
-            android:fontFamily="@font/dmsans_medium"
+            android:fontFamily="@font/biz_bold"
             android:letterSpacing="0.04"
             android:paddingStart="8dp"
             android:paddingTop="2dp"
@@ -96,7 +97,8 @@
                 android:layout_marginTop="8dp"
                 android:max="1000"
                 android:progressBackgroundTint="#55FFFFFF"
-                android:progressTint="@color/accent" />
+                android:progressTint="@color/accent"
+                android:tag="acc:progress" />
         </LinearLayout>
 
         <LinearLayout

@@ -5,7 +5,7 @@ import math, random, re
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 S=2  # 1 dp = 2 px (1920x1080)
 W,H=960*S,540*S
-FD=REPO+"/app/src/main/res/font/"
+FD=REPO+"/tools/preview/fonts/"
 def F(w,sp): return ImageFont.truetype(FD+{"r":"dmsans_regular","m":"dmsans_medium","b":"dmsans_bold"}[w]+".ttf", int(sp*S))
 BG=(18,18,18); ACC=(229,160,13); WHITE=(255,255,255); SUB=(170,170,170)
 def d(v): return int(v*S)

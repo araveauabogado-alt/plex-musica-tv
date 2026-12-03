@@ -8,7 +8,7 @@ import androidx.appcompat.app.AppCompatActivity
  * - Atrás corto: lo de siempre (ver [Ui.backToNowPlaying]).
  * - Atrás mantenido (~0,5 s): [onBackLongPress], que en cada pantalla sube el foco a la fila superior.
  */
-open class TvActivity : AppCompatActivity() {
+open class TvActivity : SurcoActivity() {
     private var longHandled = false
 
     /** Devuelve true si la pantalla usó el Atrás mantenido. */

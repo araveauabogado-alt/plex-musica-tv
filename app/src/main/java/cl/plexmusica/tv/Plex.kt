@@ -51,7 +51,7 @@ fun JSONObject.str(name: String): String? =
     if (has(name) && !isNull(name)) getString(name) else null
 
 object Plex {
-    private const val PRODUCT = "Surco TV"
+    private const val PRODUCT = "Surco"
     lateinit var prefs: Prefs
 
     private val http = OkHttpClient.Builder()

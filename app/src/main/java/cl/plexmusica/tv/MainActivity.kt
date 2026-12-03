@@ -79,6 +79,10 @@ class MainActivity : TvActivity() {
         findViewById<Button>(R.id.btnNowPlaying).setOnClickListener {
             startActivity(Intent(this, NowPlayingActivity::class.java))
         }
+        findViewById<Button>(R.id.btnSettings).setOnClickListener {
+            startActivity(Intent(this, SettingsActivity::class.java))
+        }
+        findViewById<TextView>(R.id.forPlex).text = Accent.forPlex(this)
         findViewById<Button>(R.id.btnLogout).setOnClickListener {
             prefs.logout()
             startActivity(Intent(this, LoginActivity::class.java))
@@ -282,6 +286,7 @@ class MainActivity : TvActivity() {
         for ((letter, pos) in first) {
             val tv = layoutInflater.inflate(R.layout.item_letter, letterBar, false) as TextView
             tv.text = letter
+            Accent.apply(tv)
             tv.setOnClickListener { jumpTo(pos) }
             letterBar.addView(tv)
         }

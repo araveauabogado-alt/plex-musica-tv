@@ -13,7 +13,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** Vincula la TV con tu cuenta usando un código en plex.tv/link y luego elige el servidor. */
-class LoginActivity : AppCompatActivity() {
+class LoginActivity : SurcoActivity() {
     private lateinit var code: TextView
     private lateinit var status: TextView
     private lateinit var linkBox: View
@@ -22,6 +22,7 @@ class LoginActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_login)
+        findViewById<android.widget.TextView>(R.id.forPlex).text = Accent.forPlex(this)
         code = findViewById(R.id.code)
         status = findViewById(R.id.status)
         linkBox = findViewById(R.id.linkBox)
