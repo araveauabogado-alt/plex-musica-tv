@@ -113,8 +113,15 @@ adb shell input keyevent KEYCODE_BACK
 sleep 2
 tap "id/settings"
 sleep 3
-adb shell input swipe 500 1800 500 500 400
+adb shell input swipe 160 560 160 120 400
+adb shell input swipe 160 560 160 120 400
 shot ajustes-normalizar 3
+for i in 1 2 3 4; do
+  adb shell input swipe 160 560 160 160 400; sleep 1
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null
+  grep -q "Abrir ecualizador" /tmp/ui.xml && break
+done
+shot ajustes-ecualizador 1
 tap "Abrir ecualizador"
 shot eq-rock 4
 crash
@@ -122,6 +129,8 @@ tap "Graves"
 shot eq-graves 3
 tap "id/eqOn"
 shot eq-apagado 3
+adb shell input swipe 160 560 160 120 400
+shot eq-abajo 2
 crash
 
 adb logcat -d > prueba/logcat.txt
