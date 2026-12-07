@@ -7,6 +7,18 @@ import java.util.UUID
 class App : Application() {
     override fun onCreate() {
         super.onCreate()
+        // Si la app se cierra por un error, se guarda para mostrarlo al volver a abrirla.
+        val previous = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { t, e ->
+            try {
+                java.io.File(filesDir, "ultimo-error.txt").writeText(
+                    "Surco ${BuildConfig.VERSION_NAME} · Android ${android.os.Build.VERSION.RELEASE} · ${android.os.Build.MODEL}\n\n" +
+                        android.util.Log.getStackTraceString(e)
+                )
+            } catch (_: Exception) {
+            }
+            previous?.uncaughtException(t, e)
+        }
         Plex.prefs = Prefs(this)
         Accent.load(this)
         LocalWaveform.init(this)

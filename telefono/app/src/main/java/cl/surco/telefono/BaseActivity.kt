@@ -62,5 +62,30 @@ open class BaseActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         if (accentVersion != Accent.version) recreate()
+        showLastError()
+    }
+
+    /** Muestra el error que cerró la app la última vez (para poder enviarlo). */
+    private fun showLastError() {
+        val f = java.io.File(filesDir, "ultimo-error.txt")
+        if (!f.exists()) return
+        val text = try { f.readText() } catch (e: Exception) { "" }
+        f.delete()
+        if (text.isEmpty()) return
+        val tv = android.widget.TextView(this).apply {
+            this.text = text
+            textSize = 11f
+            setTextIsSelectable(true)
+            setPadding(Ui.dp(context, 20), Ui.dp(context, 12), Ui.dp(context, 20), 0)
+        }
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle("Surco se cerró por un error")
+            .setView(android.widget.ScrollView(this).apply { addView(tv) })
+            .setPositiveButton("Copiar") { _, _ ->
+                (getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager)
+                    .setPrimaryClip(android.content.ClipData.newPlainText("Error de Surco", text))
+            }
+            .setNegativeButton("Cerrar", null)
+            .show()
     }
 }
