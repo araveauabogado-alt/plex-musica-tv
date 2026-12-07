@@ -290,6 +290,14 @@ class NowPlayingActivity : BaseActivity() {
     private suspend fun levelsFor(item: MediaItem): FloatArray? {
         val key = item.mediaId
         LocalWaveform.cached(key)?.let { return it }
+        val dur = item.mediaMetadata.extras?.getLong("duration") ?: 0L
+        // Descargada: se calcula desde el archivo del teléfono, sin depender de la conexión.
+        try {
+            LocalWaveform.computeDownloaded(key, dur)?.let { return it }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+        }
         val fromPlex = try {
             Plex.waveform(key)
         } catch (e: CancellationException) {
@@ -302,7 +310,6 @@ class NowPlayingActivity : BaseActivity() {
             return fromPlex
         }
         val url = (item.requestMetadata.mediaUri ?: item.localConfiguration?.uri)?.toString() ?: return null
-        val dur = item.mediaMetadata.extras?.getLong("duration") ?: 0L
         return try {
             LocalWaveform.compute(key, url, dur)
         } catch (e: CancellationException) {

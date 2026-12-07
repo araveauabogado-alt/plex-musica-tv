@@ -60,17 +60,33 @@ object LocalWaveform {
 
     suspend fun compute(key: String, url: String, durationMs: Long, bars: Int = 72): FloatArray? {
         cached(key)?.let { return it }
-        val result = withContext(Dispatchers.IO) { sampled(url, durationMs) } ?: return null
+        val result = withContext(Dispatchers.IO) { sampled(durationMs) { it.setDataSource(url, emptyMap<String, String>()) } } ?: return null
         val levels = resample(result, bars)
         store(key, levels)
         return levels
     }
 
-    private suspend fun sampled(url: String, durationMs: Long): FloatArray? {
+    /** Igual que [compute], pero leyendo la canción descargada en el teléfono (sin red). */
+    suspend fun computeDownloaded(key: String, durationMs: Long, bars: Int = 72): FloatArray? {
+        cached(key)?.let { return it }
+        val result = withContext(Dispatchers.IO) {
+            val src = Downloads.mediaDataSource(key) ?: return@withContext null
+            try {
+                sampled(durationMs) { it.setDataSource(src) }
+            } finally {
+                src.close()
+            }
+        } ?: return null
+        val levels = resample(result, bars)
+        store(key, levels)
+        return levels
+    }
+
+    private suspend fun sampled(durationMs: Long, open: (MediaExtractor) -> Unit): FloatArray? {
         val extractor = MediaExtractor()
         var codec: MediaCodec? = null
         try {
-            extractor.setDataSource(url, emptyMap<String, String>())
+            open(extractor)
             var format: MediaFormat? = null
             for (i in 0 until extractor.trackCount) {
                 val f = extractor.getTrackFormat(i)

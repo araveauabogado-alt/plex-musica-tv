@@ -22,6 +22,7 @@ import androidx.media3.exoplayer.offline.DownloadService
 import androidx.media3.exoplayer.scheduler.Requirements
 import androidx.media3.exoplayer.scheduler.Scheduler
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.File
@@ -83,6 +84,57 @@ object Downloads {
                 .setData(t.toJson().toString().toByteArray())
                 .build()
             DownloadService.sendAddDownload(ctx, SurcoDownloadService::class.java, req, false)
+            prefetch(t)
+        }
+    }
+
+    /**
+     * La canción descargada como MediaDataSource (para calcular su forma de onda sin red).
+     * null si no está completa en el teléfono.
+     */
+    fun mediaDataSource(ratingKey: String): android.media.MediaDataSource? {
+        val key = cacheKey(ratingKey)
+        val length = androidx.media3.datasource.cache.ContentMetadata.getContentLength(cache.getContentMetadata(key))
+        if (length <= 0 || !cache.isCached(key, 0, length)) return null
+        return object : android.media.MediaDataSource() {
+            private var src: CacheDataSource? = null
+            private var pos = -1L
+
+            override fun getSize() = length
+
+            override fun readAt(position: Long, buffer: ByteArray, offset: Int, size: Int): Int {
+                if (position >= length) return -1
+                if (src == null || position != pos) {
+                    src?.close()
+                    val s = CacheDataSource(cache, null)
+                    s.open(androidx.media3.datasource.DataSpec.Builder()
+                        .setUri(Uri.parse("surco://$key")).setKey(key).setPosition(position).build())
+                    src = s
+                    pos = position
+                }
+                val n = src!!.read(buffer, offset, minOf(size.toLong(), length - position).toInt())
+                if (n > 0) pos += n
+                return if (n == androidx.media3.common.C.RESULT_END_OF_INPUT) -1 else n
+            }
+
+            override fun close() {
+                src?.close()
+                src = null
+            }
+        }
+    }
+
+    /** Deja guardadas la forma de onda y la sonoridad, para que funcionen sin conexión. */
+    private fun prefetch(t: PlexItem) {
+        kotlinx.coroutines.GlobalScope.launch {
+            try {
+                if (LocalWaveform.cached(t.ratingKey) == null) Plex.waveform(t.ratingKey)?.let { LocalWaveform.store(t.ratingKey, it) }
+            } catch (_: Exception) {
+            }
+            try {
+                Loudness.load(t.ratingKey)
+            } catch (_: Exception) {
+            }
         }
     }
 
