@@ -46,6 +46,24 @@ object Accent {
         version++
     }
 
+    /** Fuerza que las pantallas abiertas se vuelvan a crear (p. ej. al cambiar la tipografía). */
+    fun touch() {
+        version++
+    }
+
+    private fun isBold(tv: TextView): Boolean {
+        val tf = tv.typeface ?: return false
+        return if (android.os.Build.VERSION.SDK_INT >= 28) tf.weight >= 600 else tf.isBold
+    }
+
+    /** Tipografía elegida en Ajustes: Surco (la del diseño), Sistema o Mixta. */
+    fun applyFont(tv: TextView) {
+        when (Plex.prefs.font) {
+            "system" -> tv.typeface = if (isBold(tv)) android.graphics.Typeface.DEFAULT_BOLD else android.graphics.Typeface.DEFAULT
+            "mixed" -> if (!isBold(tv)) tv.typeface = android.graphics.Typeface.DEFAULT
+        }
+    }
+
     fun resolve(mode: String, hex: String): Int {
         val c = if (mode == "custom") parse(hex) ?: AMBER else AMBER
         return readable(c)
@@ -102,6 +120,7 @@ object Accent {
             }
             "acc:plex" -> (root as? TextView)?.text = forPlex()
         }
+        if (root is TextView) applyFont(root)
         if (root is ViewGroup) for (i in 0 until root.childCount) apply(root.getChildAt(i))
     }
 }

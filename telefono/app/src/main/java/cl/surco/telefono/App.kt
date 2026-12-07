@@ -68,6 +68,11 @@ class Prefs(context: Context) {
         get() = opts.getBoolean("fade", true)
         set(value) { opts.edit().putBoolean("fade", value).apply() }
 
+    /** Tipografía: "app" (BIZ UDPGothic), "system" (la del teléfono) o "mixed" (títulos Surco, texto del sistema). */
+    var font: String
+        get() = opts.getString("font", "app") ?: "app"
+        set(value) { opts.edit().putString("font", value).apply() }
+
     /** Descargar solo con Wi-Fi. */
     var wifiOnly: Boolean
         get() = opts.getBoolean("wifiOnly", true)

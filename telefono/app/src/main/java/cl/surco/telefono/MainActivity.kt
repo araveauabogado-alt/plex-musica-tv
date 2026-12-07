@@ -146,6 +146,30 @@ class MainActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         if (tab == 3) loadDownloads()
+        updateNotifBanner()
+    }
+
+    /** Sin permiso de notificaciones no aparece el reproductor en la pantalla de bloqueo ni en la cortina. */
+    private fun notificationsOff(): Boolean =
+        !androidx.core.app.NotificationManagerCompat.from(this).areNotificationsEnabled()
+
+    private fun updateNotifBanner() {
+        if (offline) return
+        if (notificationsOff()) {
+            banner.text = "Las notificaciones de Surco están desactivadas: sin ellas no aparece el reproductor en la pantalla de bloqueo ni en la cortina. Toca aquí para activarlas."
+            banner.visibility = View.VISIBLE
+            banner.setOnClickListener { openNotificationSettings() }
+        } else if (banner.visibility == View.VISIBLE) {
+            banner.visibility = View.GONE
+            banner.setOnClickListener(null)
+        }
+    }
+
+    private fun openNotificationSettings() {
+        startActivity(
+            Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName)
+        )
     }
 
     private fun askNotifications() {
@@ -169,6 +193,7 @@ class MainActivity : BaseActivity() {
         setLoading(false)
         if (!ok) {
             offline = true
+            banner.setOnClickListener(null)
             banner.text = "Sin conexión con el servidor. Lo descargado se puede escuchar."
             banner.visibility = View.VISIBLE
             if (tab != 3) showTab(3)
@@ -176,6 +201,7 @@ class MainActivity : BaseActivity() {
         }
         offline = false
         banner.visibility = View.GONE
+        updateNotifBanner()
         showTab(tab)
     }
 
@@ -297,7 +323,7 @@ class MainActivity : BaseActivity() {
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
-            VH(LayoutInflater.from(parent.context).inflate(R.layout.item_shelf, parent, false))
+            VH(LayoutInflater.from(parent.context).inflate(R.layout.item_shelf, parent, false).also { Accent.apply(it) })
 
         override fun getItemCount() = shelves.size
 

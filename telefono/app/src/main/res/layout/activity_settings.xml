@@ -86,6 +86,68 @@
             <TextView android:id="@+id/hexMsg" style="@style/Sub" android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:layout_marginTop="6dp" android:textSize="12sp" />
 
+            <!-- Tipografía -->
+            <TextView style="@style/Section" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="28dp" android:text="Tipografía" />
+            <LinearLayout
+                android:id="@+id/fontApp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="60dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/option_bg"
+                android:gravity="center_vertical"
+                android:orientation="vertical"
+                android:paddingStart="14dp"
+                android:paddingTop="8dp"
+                android:paddingBottom="8dp"
+                android:paddingEnd="14dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/app_font" android:textStyle="bold"
+                    android:text="Surco" android:textColor="@color/text" android:textSize="15sp" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:fontFamily="@font/app_font"
+                    android:text="BIZ UDPGothic, la del diseño · 宇多田ヒカル" android:textColor="@color/sub" android:textSize="12sp" />
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/fontSystem"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="60dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/option_bg"
+                android:gravity="center_vertical"
+                android:orientation="vertical"
+                android:paddingStart="14dp"
+                android:paddingTop="8dp"
+                android:paddingBottom="8dp"
+                android:paddingEnd="14dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="sans-serif" android:textStyle="bold"
+                    android:text="Sistema" android:textColor="@color/text" android:textSize="15sp" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:fontFamily="sans-serif"
+                    android:text="La fuente de tu teléfono en toda la app" android:textColor="@color/sub" android:textSize="12sp" />
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/fontMixed"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="60dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/option_bg"
+                android:gravity="center_vertical"
+                android:orientation="vertical"
+                android:paddingStart="14dp"
+                android:paddingTop="8dp"
+                android:paddingBottom="8dp"
+                android:paddingEnd="14dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="sans-serif" android:textStyle="bold"
+                    android:text="Mixta" android:textColor="@color/text" android:textSize="15sp" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:fontFamily="sans-serif"
+                    android:text="Títulos en Surco y textos con la fuente del sistema" android:textColor="@color/sub" android:textSize="12sp" />
+            </LinearLayout>
+
+            <!-- Notificaciones -->
+            <TextView style="@style/Section" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="28dp" android:text="Notificaciones" />
+            <TextView android:id="@+id/notifInfo" style="@style/Sub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textSize="12sp" />
+            <TextView android:id="@+id/notifOpen" style="@style/PillButton.Ghost" android:layout_marginTop="10dp" android:text="Ajustes de notificaciones" />
+
             <!-- Reproducción -->
             <TextView style="@style/Section" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="28dp" android:text="Reproducción" />
             <androidx.appcompat.widget.SwitchCompat

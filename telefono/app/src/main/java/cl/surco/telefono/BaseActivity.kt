@@ -17,6 +17,7 @@ open class BaseActivity : AppCompatActivity() {
     private var miniDeferred = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        if (Plex.prefs.font != "app") setTheme(R.style.AppTheme_System)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         super.onCreate(savedInstanceState)
     }

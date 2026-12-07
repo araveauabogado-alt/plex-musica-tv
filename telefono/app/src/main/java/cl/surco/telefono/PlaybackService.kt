@@ -113,7 +113,10 @@ class PlaybackService : MediaLibraryService() {
             .setSessionActivity(open)
             .build()
         setMediaNotificationProvider(
-            DefaultMediaNotificationProvider.Builder(this).build().apply { setSmallIcon(R.drawable.ic_notif) }
+            DefaultMediaNotificationProvider.Builder(this)
+                .setChannelId("reproduccion")
+                .setChannelName(R.string.np_channel)
+                .build().apply { setSmallIcon(R.drawable.ic_notif) }
         )
 
         player.addListener(object : Player.Listener {

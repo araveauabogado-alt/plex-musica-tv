@@ -46,6 +46,41 @@ class SettingsActivity : BaseActivity() {
         })
         showAccent()
 
+        // Tipografía
+        val fonts = mapOf(R.id.fontApp to "app", R.id.fontSystem to "system", R.id.fontMixed to "mixed")
+        for ((id, value) in fonts) {
+            val v = findViewById<View>(id)
+            v.isSelected = Plex.prefs.font == value
+            v.setOnClickListener {
+                if (Plex.prefs.font != value) {
+                    Plex.prefs.font = value
+                    Accent.touch()
+                    recreate()
+                }
+            }
+        }
+        // La muestra de cada opción va siempre en su propia fuente.
+        (findViewById<android.view.ViewGroup>(R.id.fontApp)).let { g ->
+            for (i in 0 until g.childCount) (g.getChildAt(i) as? TextView)?.typeface =
+                androidx.core.content.res.ResourcesCompat.getFont(this, if (i == 0) R.font.biz_bold else R.font.biz_regular)
+        }
+        (findViewById<android.view.ViewGroup>(R.id.fontSystem)).let { g ->
+            for (i in 0 until g.childCount) (g.getChildAt(i) as? TextView)?.typeface =
+                if (i == 0) android.graphics.Typeface.DEFAULT_BOLD else android.graphics.Typeface.DEFAULT
+        }
+        (findViewById<android.view.ViewGroup>(R.id.fontMixed)).let { g ->
+            for (i in 0 until g.childCount) (g.getChildAt(i) as? TextView)?.typeface =
+                if (i == 0) androidx.core.content.res.ResourcesCompat.getFont(this, R.font.biz_bold) else android.graphics.Typeface.DEFAULT
+        }
+
+        // Notificaciones
+        findViewById<View>(R.id.notifOpen).setOnClickListener {
+            startActivity(
+                Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName)
+            )
+        }
+
         // Reproducción
         findViewById<SwitchCompat>(R.id.fade).apply {
             isChecked = Plex.prefs.fade
@@ -94,6 +129,14 @@ class SettingsActivity : BaseActivity() {
                 .show()
         }
         findViewById<TextView>(R.id.version).text = "Versión ${BuildConfig.VERSION_NAME}"
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val on = androidx.core.app.NotificationManagerCompat.from(this).areNotificationsEnabled()
+        findViewById<TextView>(R.id.notifInfo).text = if (on)
+            "Activadas: mientras suena, el reproductor aparece en la cortina y en la pantalla de bloqueo."
+        else "Desactivadas: sin ellas no aparece el reproductor en la cortina ni en la pantalla de bloqueo."
     }
 
     private fun loadDownloadInfo() {
