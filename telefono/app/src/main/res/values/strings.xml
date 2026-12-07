@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Surco</string>
+    <string name="dl_channel">Descargas</string>
+    <string name="search_hint">Artista, álbum o canción</string>
+</resources>

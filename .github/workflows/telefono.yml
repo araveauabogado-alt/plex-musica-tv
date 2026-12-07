@@ -1,0 +1,62 @@
+name: Compilar Surco para teléfono
+
+on:
+  push:
+    branches: [ telefono ]
+    paths:
+      - 'telefono/**'
+      - '.github/workflows/telefono.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: telefono
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Preparar firma
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > app/release.jks
+            echo "Firma fija lista"
+          else
+            echo "::warning::Sin secreto KEYSTORE_B64: se usa la firma de depuracion"
+          fi
+
+      - name: Compilar
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk Surco-telefono.apk
+
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Surco-telefono-apk
+          path: telefono/Surco-telefono.apk
+
+      # Prerelease: no cambia el «latest» que usa la TV para descargar su APK.
+      - name: Publicar versión
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: telefono-v0.1.${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          name: Surco para teléfono 0.1.${{ github.run_number }}
+          prerelease: true
+          make_latest: false
+          files: telefono/Surco-telefono.apk
