@@ -96,6 +96,14 @@ jobs:
           working-directory: telefono
           script: bash tools/probar.sh
 
+      - name: Subir capturas a la rama «capturas»
+        if: always()
+        run: |
+          mkdir -p /tmp/cap && cp telefono/prueba/*.png /tmp/cap/ 2>/dev/null || true
+          cd /tmp/cap && git init -q && git checkout -q -b capturas
+          git add -A && git -c user.name=ci -c user.email=ci@localhost commit -q -m "Capturas ${{ github.sha }} [skip ci]" || exit 0
+          git push -f -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" capturas
+
       - name: Guardar prueba
         if: always()
         uses: actions/upload-artifact@v4

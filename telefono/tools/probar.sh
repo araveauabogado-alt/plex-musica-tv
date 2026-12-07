@@ -84,6 +84,17 @@ crash
 adb shell am start -W -n $PKG/.MainActivity --ei tab 3
 shot 9-descargas 4
 
+# Tipografías: misma pantalla con cada opción.
+for f in app mixed system; do
+  adb shell am force-stop $PKG
+  printf "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n    <string name=\"font\">%s</string>\n</map>\n" $f > /tmp/surco.xml
+  adb shell "run-as $PKG sh -c 'cat > shared_prefs/surco.xml'" < /tmp/surco.xml
+  adb shell am start -W -n $PKG/.MainActivity
+  shot fuente-$f-inicio 8
+  tap "BADモード"
+  shot fuente-$f-album 4
+done
+
 adb logcat -d > prueba/logcat.txt
 echo "=== ERRORES ==="
 grep -n -A40 "FATAL EXCEPTION" prueba/logcat.txt | head -150 || true
