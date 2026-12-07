@@ -67,12 +67,12 @@ object Accent {
         }
         if (!system) return
         tv.typeface = if (bold) android.graphics.Typeface.DEFAULT_BOLD else android.graphics.Typeface.DEFAULT
-        // La fuente del sistema se ve más chica que BIZ UDPGothic: se agranda un poco (8 %).
+        // La fuente del sistema se ve más chica que BIZ UDPGothic: se agranda un poco (12 %).
         tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, tv.textSize * SYSTEM_SCALE)
         tv.setTag(R.id.font_scaled, true)
     }
 
-    private const val SYSTEM_SCALE = 1.08f
+    private const val SYSTEM_SCALE = 1.12f
 
     fun resolve(mode: String, hex: String): Int {
         val c = if (mode == "custom") parse(hex) ?: AMBER else AMBER
