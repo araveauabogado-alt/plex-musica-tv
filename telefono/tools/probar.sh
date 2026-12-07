@@ -50,6 +50,13 @@ shot 3-album 5
 tap "Reproducir"
 shot 4-sonando 10
 crash
+echo "=== NOTIFICACION ==="
+adb shell dumpsys notification --noredact | grep -B3 -A25 "pkg=cl.surco" | head -60
+echo "=== MEDIA SESSION ==="
+adb shell dumpsys media_session | grep -A12 "cl.surco" | head -40
+echo "=== SERVICIOS ==="
+adb shell dumpsys activity services cl.surco.telefono | grep -E "ServiceRecord|isForeground|foregroundId|startRequested" | head -20
+adb logcat -d | grep -i -E "MediaNotification|startForeground|ForegroundService|MediaSessionService.*surco|DefaultMediaNotif" | grep -v "onSessionPlaybackStateChanged" | head -30
 adb shell input keyevent KEYCODE_MEDIA_PAUSE  # uiautomator no logra «idle» mientras la onda se anima
 adb shell input keyevent KEYCODE_BACK
 adb shell am start -W -n $PKG/.MainActivity --ei tab 1
