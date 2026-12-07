@@ -52,6 +52,7 @@ jobs:
 
       # Prerelease: no cambia el «latest» que usa la TV para descargar su APK.
       - name: Publicar versión
+        if: ${{ !contains(github.event.head_commit.message, '[solo prueba]') }}
         uses: softprops/action-gh-release@v2
         with:
           tag_name: telefono-v0.1.${{ github.run_number }}
