@@ -40,6 +40,8 @@ abstract class ListScreen : BaseActivity() {
         barTitle = findViewById(R.id.barTitle)
         message = findViewById(R.id.message)
         loading = findViewById(R.id.loading)
+        // La cabecera se infla con la lista como padre: necesita un LayoutManager desde ya.
+        list.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this)
         findViewById<View>(R.id.back).setOnClickListener { finish() }
         // El título aparece en la barra al pasar la cabecera.
         list.addOnScrollListener(object : RecyclerView.OnScrollListener() {

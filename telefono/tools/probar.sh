@@ -13,9 +13,10 @@ tap() { # toca el primer elemento cuyo texto contiene $1
   xy=$(python3 - "$1" <<'PY'
 import re,sys
 x=open('/tmp/ui.xml',encoding='utf-8').read()
-for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x):
-    if sys.argv[1] in m.group(1):
-        a,b,c,d=map(int,m.groups()[1:]); print((a+c)//2,(b+d)//2); break
+want=sys.argv[1]
+for m in re.finditer(r'text="([^"]*)" resource-id="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x):
+    if (want.startswith("id/") and m.group(2).endswith(want)) or (not want.startswith("id/") and want in m.group(1)):
+        a,b,c,d=map(int,m.groups()[2:]); print((a+c)//2,(b+d)//2); break
 PY
 )
   echo "tap '$1' -> $xy"; [ -n "$xy" ] && adb shell input tap $xy
@@ -52,9 +53,15 @@ crash
 adb shell input keyevent KEYCODE_BACK
 adb shell am start -W -n $PKG/.MainActivity --ei tab 1
 shot 5-biblioteca 5
+tap "Artistas"
+sleep 3
+tap "山下達郎"
+shot 5b-artista 5
+crash
+adb shell input keyevent KEYCODE_BACK
 adb shell am start -W -n $PKG/.MainActivity --ei tab 2
 sleep 2
-tap "Artista, álbum"
+tap "id/query"
 adb shell input text "a"
 shot 6-buscar 4
 tap "FOR YOU 1"
