@@ -50,6 +50,7 @@ shot 3-album 5
 tap "Reproducir"
 shot 4-sonando 10
 crash
+adb shell input keyevent KEYCODE_MEDIA_PAUSE  # uiautomator no logra «idle» mientras la onda se anima
 adb shell input keyevent KEYCODE_BACK
 adb shell am start -W -n $PKG/.MainActivity --ei tab 1
 shot 5-biblioteca 5
@@ -58,6 +59,7 @@ sleep 3
 tap "山下達郎"
 shot 5b-artista 5
 crash
+adb shell input keyevent KEYCODE_MEDIA_PAUSE  # uiautomator no logra «idle» mientras la onda se anima
 adb shell input keyevent KEYCODE_BACK
 adb shell am start -W -n $PKG/.MainActivity --ei tab 2
 sleep 2
