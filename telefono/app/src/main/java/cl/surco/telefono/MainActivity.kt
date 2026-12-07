@@ -117,7 +117,17 @@ class MainActivity : BaseActivity() {
         askNotifications()
         showTab(intent.getIntExtra("tab", 0))
         handleIntent(intent)
-        lifecycleScope.launch { connect() }
+        // Si la vez anterior hubo un error, primero se muestra (sin cargar nada que pueda repetirlo).
+        if (hasPendingError()) waitingError = true else lifecycleScope.launch { connect() }
+    }
+
+    private var waitingError = false
+
+    override fun onErrorDialogClosed() {
+        if (waitingError) {
+            waitingError = false
+            lifecycleScope.launch { connect() }
+        }
     }
 
     override fun onNewIntent(intent: Intent) {

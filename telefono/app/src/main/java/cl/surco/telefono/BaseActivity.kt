@@ -14,6 +14,7 @@ import androidx.core.view.WindowInsetsCompat
 open class BaseActivity : AppCompatActivity() {
     private var accentVersion = Accent.version
     protected var mini: MiniPlayer? = null
+    private var miniDeferred = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -51,7 +52,7 @@ open class BaseActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
-        mini?.start()
+        if (!hasPendingError()) mini?.start() else miniDeferred = true
     }
 
     override fun onStop() {
@@ -86,6 +87,18 @@ open class BaseActivity : AppCompatActivity() {
                     .setPrimaryClip(android.content.ClipData.newPlainText("Error de Surco", text))
             }
             .setNegativeButton("Cerrar", null)
+            .setOnDismissListener {
+                if (miniDeferred) {
+                    miniDeferred = false
+                    mini?.start()
+                }
+                onErrorDialogClosed()
+            }
             .show()
     }
+
+    /** Hay un error guardado que todavía no se mostró. */
+    protected fun hasPendingError() = java.io.File(filesDir, "ultimo-error.txt").exists()
+
+    protected open fun onErrorDialogClosed() {}
 }
