@@ -184,7 +184,7 @@ class EqualizerActivity : BaseActivity() {
             addView(input, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
         AlertDialog.Builder(this)
-            .setTitle("Guardar como preset")
+            .setTitle("Guardar preset")
             .setView(box)
             .setPositiveButton("Guardar") { _, _ ->
                 val name = input.text.toString().trim()
@@ -227,6 +227,7 @@ class EqualizerActivity : BaseActivity() {
             setTextColor(ContextCompat.getColor(context, R.color.text))
             typeface = ResourcesCompat.getFont(context, R.font.biz_bold)
             minHeight = Ui.dp(context, 40)
+            maxLines = 1
         }
         bar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(s: SeekBar, p: Int, fromUser: Boolean) {
@@ -237,7 +238,7 @@ class EqualizerActivity : BaseActivity() {
         })
         row.addView(name, LinearLayout.LayoutParams(Ui.dp(this, 58), ViewGroup.LayoutParams.WRAP_CONTENT))
         row.addView(bar, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        row.addView(value, LinearLayout.LayoutParams(Ui.dp(this, 52), ViewGroup.LayoutParams.WRAP_CONTENT))
+        row.addView(value, LinearLayout.LayoutParams(Ui.dp(this, 66), ViewGroup.LayoutParams.WRAP_CONTENT))
         return Triple(row, bar, value)
     }
 

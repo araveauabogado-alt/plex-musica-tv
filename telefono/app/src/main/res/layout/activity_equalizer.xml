@@ -79,7 +79,7 @@
 
             <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:orientation="horizontal">
                 <TextView android:id="@+id/reset" style="@style/PillButton.Ghost" android:text="Restablecer" />
-                <TextView android:id="@+id/savePreset" style="@style/PillButton.Ghost" android:layout_marginStart="8dp" android:text="Guardar como preset…" />
+                <TextView android:id="@+id/savePreset" style="@style/PillButton.Ghost" android:layout_marginStart="8dp" android:text="Guardar preset" />
             </LinearLayout>
 
             <TextView style="@style/Sub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:textSize="12sp"
