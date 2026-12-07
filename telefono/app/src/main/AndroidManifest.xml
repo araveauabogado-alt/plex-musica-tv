@@ -38,6 +38,7 @@
         <activity android:name=".AlbumActivity" android:exported="false" />
         <activity android:name=".ArtistActivity" android:exported="false" />
         <activity android:name=".QueueActivity" android:exported="false" />
+        <activity android:name=".EqualizerActivity" android:exported="false" />
         <activity android:name=".SettingsActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".NowPlayingActivity"

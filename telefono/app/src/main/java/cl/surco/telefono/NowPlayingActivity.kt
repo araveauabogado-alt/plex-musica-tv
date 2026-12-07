@@ -201,6 +201,7 @@ class NowPlayingActivity : BaseActivity() {
         if (t.parentRatingKey.isNotEmpty()) menu.menu.add(0, 1, 0, "Ir al álbum")
         if (t.grandparentRatingKey.isNotEmpty()) menu.menu.add(0, 2, 1, "Ir al artista")
         menu.menu.add(0, 3, 2, "Cola de reproducción")
+        menu.menu.add(0, 4, 3, "Ecualizador")
         menu.setOnMenuItemClickListener { mi ->
             when (mi.itemId) {
                 1 -> lifecycleScope.launch {
@@ -216,6 +217,7 @@ class NowPlayingActivity : BaseActivity() {
                     Intent(this, ArtistActivity::class.java).putExtra("ratingKey", t.grandparentRatingKey).putExtra("title", t.artist)
                 )
                 3 -> startActivity(Intent(this, QueueActivity::class.java))
+                4 -> startActivity(Intent(this, EqualizerActivity::class.java))
             }
             true
         }

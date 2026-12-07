@@ -13,7 +13,7 @@ for a, (ak, at, ar, yr) in enumerate(ALBUMS):
                           thumb=f"/library/metadata/{ak}/thumb/1", parentThumb=f"/library/metadata/{ak}/thumb/1",
                           duration=25000, addedAt=1700000000 + a, lastViewedAt=1700000000 + a,
                           Media=[dict(audioCodec="flac", bitrate=900, Part=[dict(key=f"/library/parts/{rk}/file.wav",
-                              Stream=[dict(id=f"9{rk}", streamType=2, codec="pcm", bitDepth=16, samplingRate=44100)])])])
+                              Stream=[dict(id=f"9{rk}", streamType=2, codec="pcm", bitDepth=16, samplingRate=44100, gain=-3.5, albumGain=-4.2, peak=0.98, albumPeak=0.99, loudness=-14.5)])])])
 
 def album(ak, at, ar, yr, n):
     return dict(ratingKey=ak, key=f"/library/metadata/{ak}/children", type="album", title=at, parentTitle=ar, year=yr,

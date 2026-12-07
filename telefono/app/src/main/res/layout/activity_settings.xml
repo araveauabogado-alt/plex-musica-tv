@@ -162,6 +162,68 @@
             <TextView style="@style/Sub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp"
                 android:text="Automático: entre álbumes distintos se funden entre 3 y 8 s según la canción. Dentro de un álbum, sin corte." />
 
+            <TextView style="@style/Section" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="28dp" android:text="Normalizar volumen" />
+            <TextView style="@style/Sub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textSize="12sp"
+                android:text="Usa el análisis de sonoridad de Plex para que todo suene al mismo nivel. Si una pista no está analizada, suena tal cual." />
+            <LinearLayout
+                android:id="@+id/normAlbum"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="60dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/option_bg"
+                android:gravity="center_vertical"
+                android:orientation="vertical"
+                android:paddingStart="14dp"
+                android:paddingTop="8dp"
+                android:paddingBottom="8dp"
+                android:paddingEnd="14dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/biz_bold"
+                    android:text="Por álbum (recomendado)" android:textColor="@color/text" android:textSize="15sp" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp"
+                    android:text="Iguala álbumes entre sí y respeta lo suave y lo fuerte dentro de cada uno" android:textColor="@color/sub" android:textSize="12sp" />
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/normTrack"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="60dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/option_bg"
+                android:gravity="center_vertical"
+                android:orientation="vertical"
+                android:paddingStart="14dp"
+                android:paddingTop="8dp"
+                android:paddingBottom="8dp"
+                android:paddingEnd="14dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/biz_bold"
+                    android:text="Por pista" android:textColor="@color/text" android:textSize="15sp" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp"
+                    android:text="Cada canción al mismo nivel, ideal para listas y aleatorio" android:textColor="@color/sub" android:textSize="12sp" />
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/normOff"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="60dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/option_bg"
+                android:gravity="center_vertical"
+                android:orientation="vertical"
+                android:paddingStart="14dp"
+                android:paddingTop="8dp"
+                android:paddingBottom="8dp"
+                android:paddingEnd="14dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/biz_bold"
+                    android:text="Apagado" android:textColor="@color/text" android:textSize="15sp" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp"
+                    android:text="El volumen original de cada archivo" android:textColor="@color/sub" android:textSize="12sp" />
+            </LinearLayout>
+
+            <TextView style="@style/Section" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="28dp" android:text="Ecualizador" />
+            <TextView android:id="@+id/eqInfo" style="@style/Sub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textSize="12sp" />
+            <TextView android:id="@+id/eqOpen" style="@style/PillButton.Ghost" android:layout_marginTop="10dp" android:text="Abrir ecualizador" />
+
             <!-- Descargas -->
             <TextView style="@style/Section" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="28dp" android:text="Descargas" />
             <androidx.appcompat.widget.SwitchCompat

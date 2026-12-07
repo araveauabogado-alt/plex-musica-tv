@@ -23,6 +23,8 @@ class App : Application() {
         Accent.load(this)
         LocalWaveform.init(this)
         Downloads.init(this)
+        AudioFx.init(this)
+        Loudness.init(this)
     }
 }
 

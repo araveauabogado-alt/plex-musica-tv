@@ -378,6 +378,26 @@ object Plex {
         return null
     }
 
+    /**
+     * Ganancias de sonoridad que Plex calculó (pista y álbum, en dB, referencia −18 LUFS).
+     * Gains(null, null) si el servidor no analizó esa pista.
+     */
+    suspend fun loudness(ratingKey: String): Loudness.Gains? {
+        val md = container("/library/metadata/$ratingKey").optJSONArray("Metadata")?.optJSONObject(0) ?: return null
+        val streams = md.optJSONArray("Media")?.optJSONObject(0)
+            ?.optJSONArray("Part")?.optJSONObject(0)
+            ?.optJSONArray("Stream") ?: return Loudness.Gains(null, null)
+        for (i in 0 until streams.length()) {
+            val s = streams.getJSONObject(i)
+            if (s.optInt("streamType") != 2) continue
+            fun num(name: String): Float? = if (s.has(name)) s.optDouble(name).takeIf { !it.isNaN() }?.toFloat() else null
+            val track = num("gain") ?: num("loudness")?.let { -18f - it }
+            val album = num("albumGain")
+            return Loudness.Gains(track, album)
+        }
+        return Loudness.Gains(null, null)
+    }
+
     /** Volumen de la pista en dB, en [count] tramos iguales (para el fundido automático). */
     suspend fun levelsDb(ratingKey: String, count: Int): FloatArray? {
         val id = audioStreamId(ratingKey) ?: return null

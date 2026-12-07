@@ -102,6 +102,9 @@ class PlaybackService : MediaLibraryService() {
             .setWakeMode(C.WAKE_MODE_NETWORK)
             .build()
         tree = AutoTree(this)
+        AudioFx.loader = { loadLoudness(it) }
+        AudioFx.attach(player)
+        AudioFx.attach(fader)
 
         val open = PendingIntent.getActivity(
             this, 0,
@@ -129,7 +132,12 @@ class PlaybackService : MediaLibraryService() {
                 }
             }
 
-            override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) = preparePlans()
+            override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                AudioFx.setTrack(player, mediaItem?.mediaId)
+                preparePlans()
+            }
+
+            override fun onAudioSessionIdChanged(audioSessionId: Int) = AudioFx.refresh()
 
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 if (isPlaying && fade.handingOver) fade.finish()
@@ -145,6 +153,8 @@ class PlaybackService : MediaLibraryService() {
             }
         })
         fader.addListener(object : Player.Listener {
+            override fun onAudioSessionIdChanged(audioSessionId: Int) = AudioFx.refresh()
+
             override fun onPlayerError(error: PlaybackException) {
                 if (fade.active && !fade.handingOver) fade.cancel()
             }
@@ -163,6 +173,9 @@ class PlaybackService : MediaLibraryService() {
         handler.removeCallbacks(scrobbleCheck)
         handler.removeCallbacks(fadeTick)
         scope.cancel()
+        AudioFx.detach(player)
+        AudioFx.detach(fader)
+        AudioFx.loader = null
         fader.release()
         session?.run {
             player.release()
@@ -191,13 +204,32 @@ class PlaybackService : MediaLibraryService() {
     private fun durationOf(item: MediaItem): Long = item.mediaMetadata.extras?.getLong("duration") ?: 0L
 
     private fun preparePlans() {
-        if (!Plex.prefs.fade) return
         val cur = player.currentMediaItem ?: return
+        loadLoudness(cur.mediaId)
+        if (player.nextMediaItemIndex != C.INDEX_UNSET) loadLoudness(player.getMediaItemAt(player.nextMediaItemIndex).mediaId)
+        if (!Plex.prefs.fade) return
         scope.launch { Fade.load(cur.mediaId, durationOf(cur)) }
         val n = player.nextMediaItemIndex
         if (n != C.INDEX_UNSET) {
             val next = player.getMediaItemAt(n)
             scope.launch { Fade.load(next.mediaId, durationOf(next)) }
+        }
+    }
+
+    private val loudnessLoading = HashSet<String>()
+
+    /** Trae la sonoridad de Plex para el normalizador y la aplica si esa canción ya suena. */
+    private fun loadLoudness(key: String) {
+        if (AudioFx.norm == "off" || Loudness.cached(key) != null || !loudnessLoading.add(key)) return
+        scope.launch {
+            try {
+                Loudness.load(key)
+            } catch (_: Exception) {
+                return@launch
+            } finally {
+                loudnessLoading.remove(key)
+            }
+            AudioFx.refresh()
         }
     }
 
@@ -252,6 +284,7 @@ class PlaybackService : MediaLibraryService() {
             target = index
             fadeMs = ms
             fader.volume = 0f
+            AudioFx.setTrack(fader, item.mediaId)
             fader.setMediaItem(resolve(item), headSkip)
             fader.prepare()
             fader.play()

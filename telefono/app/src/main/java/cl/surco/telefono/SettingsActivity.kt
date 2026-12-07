@@ -87,6 +87,16 @@ class SettingsActivity : BaseActivity() {
             setOnCheckedChangeListener { _, on -> Plex.prefs.fade = on }
         }
 
+        // Normalizar volumen y ecualizador
+        val norms = mapOf(R.id.normAlbum to "album", R.id.normTrack to "track", R.id.normOff to "off")
+        for ((id, value) in norms) findViewById<View>(id).setOnClickListener {
+            AudioFx.norm = value
+            AudioFx.save()
+            for ((i, v) in norms) findViewById<View>(i).isSelected = AudioFx.norm == v
+        }
+        for ((i, v) in norms) findViewById<View>(i).isSelected = AudioFx.norm == v
+        findViewById<View>(R.id.eqOpen).setOnClickListener { startActivity(Intent(this, EqualizerActivity::class.java)) }
+
         // Descargas
         findViewById<SwitchCompat>(R.id.wifi).apply {
             isChecked = Plex.prefs.wifiOnly
@@ -133,6 +143,9 @@ class SettingsActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
+        findViewById<TextView>(R.id.eqInfo).text = if (!AudioFx.eqOn) "Desactivado" else
+            "Activado · " + (AudioFx.PRESETS.firstOrNull { it.key == AudioFx.preset }?.name
+                ?: AudioFx.preset.removePrefix("user:").let { if (it == "custom") "Personalizado" else it })
         val on = androidx.core.app.NotificationManagerCompat.from(this).areNotificationsEnabled()
         findViewById<TextView>(R.id.notifInfo).text = if (on)
             "Activadas: mientras suena, el reproductor aparece en la cortina y en la pantalla de bloqueo."

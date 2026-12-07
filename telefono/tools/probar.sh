@@ -84,16 +84,45 @@ crash
 adb shell am start -W -n $PKG/.MainActivity --ei tab 3
 shot 9-descargas 4
 
-# Tipografías: misma pantalla con cada opción.
-for f in app mixed system; do
-  adb shell am force-stop $PKG
-  printf "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n    <string name=\"font\">%s</string>\n</map>\n" $f > /tmp/surco.xml
-  adb shell "run-as $PKG sh -c 'cat > shared_prefs/surco.xml'" < /tmp/surco.xml
-  adb shell am start -W -n $PKG/.MainActivity
-  shot fuente-$f-inicio 8
-  tap "BADモード"
-  shot fuente-$f-album 4
-done
+# Ecualizador (Rock) y normalizador por álbum.
+adb shell am force-stop $PKG
+cat > /tmp/surco.xml <<'XML'
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="font">mixed</string>
+    <boolean name="eqOn" value="true" />
+    <string name="eqPreset">rock</string>
+    <string name="eqGains">4.0,3.0,1.5,-0.5,-1.5,-1.0,1.0,3.0,4.0,4.5</string>
+    <float name="eqPreamp" value="-4.5" />
+    <string name="norm">album</string>
+</map>
+XML
+adb shell "run-as $PKG sh -c 'cat > shared_prefs/surco.xml'" < /tmp/surco.xml
+adb shell am start -W -n $PKG/.MainActivity
+sleep 8
+tap "BADモード"
+sleep 4
+tap "Reproducir"
+sleep 8
+crash
+echo "=== EFECTOS DE AUDIO ==="
+adb shell dumpsys media.audio_flinger | grep -i -E "dynamics|Effect|session" | head -40
+adb logcat -d | grep -i -E "AudioFx|DynamicsProc" | head -20
+adb shell input keyevent KEYCODE_MEDIA_PAUSE
+adb shell input keyevent KEYCODE_BACK
+sleep 2
+tap "id/settings"
+sleep 3
+adb shell input swipe 500 1800 500 500 400
+shot ajustes-normalizar 3
+tap "Abrir ecualizador"
+shot eq-rock 4
+crash
+tap "Graves"
+shot eq-graves 3
+tap "id/eqOn"
+shot eq-apagado 3
+crash
 
 adb logcat -d > prueba/logcat.txt
 echo "=== ERRORES ==="
