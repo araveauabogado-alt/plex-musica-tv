@@ -47,7 +47,11 @@ object Ui {
             return
         }
         view.scaleType = ImageView.ScaleType.CENTER_CROP
+        // Clave fija (sin la dirección del servidor ni el token): la caché sirve aunque cambie la conexión.
+        val cacheKey = "art:$thumb@$size"
         view.load(url) {
+            memoryCacheKey(cacheKey)
+            diskCacheKey(cacheKey)
             crossfade(150)
             if (round) transformations(CircleCropTransformation())
             else transformations(RoundedCornersTransformation(dp(view.context, 10).toFloat()))

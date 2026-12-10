@@ -52,23 +52,40 @@ class ArtistActivity : ListScreen() {
     }
 
     private fun load(header: View) {
-        loading.visibility = View.VISIBLE
         lifecycleScope.launch {
+            val snap = Plex.prefs.snap("artista-$key")
+            // Lo de la última vez al instante; luego se actualiza.
+            val saved = Snapshot.shelves(snap)
+            if (saved != null) {
+                showAlbums(header, saved.firstOrNull { it.title == "albums" }?.items ?: emptyList())
+                showPopular(saved.firstOrNull { it.title == "popular" }?.items ?: emptyList())
+            } else loading.visibility = View.VISIBLE
             try {
                 val alb = Plex.items("/library/metadata/$key/children").filter { it.type == "album" }
                     .sortedByDescending { it.year }
-                albums.items = if (alb.isEmpty()) emptyList() else listOf(MainActivity.header("Álbumes")) + alb
-                header.findViewById<TextView>(R.id.info).text = if (alb.size == 1) "1 álbum" else "${alb.size} álbumes"
+                showAlbums(header, alb)
                 loading.visibility = View.GONE
                 val pop = try { Plex.popularTracks(key) } catch (e: CancellationException) { throw e } catch (e: Exception) { emptyList() }
-                popular.items = if (pop.isEmpty()) emptyList() else listOf(MainActivity.header("Más escuchadas")) + pop.take(5)
+                showPopular(pop)
+                Snapshot.saveShelves(snap, listOf(Shelf("albums", alb), Shelf("popular", pop)))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 loading.visibility = View.GONE
-                showMessage("No se pudo cargar: ${e.message}")
+                if (saved == null) showMessage("No se pudo cargar: ${e.message}")
             }
         }
+    }
+
+    private fun showAlbums(header: View, alb: List<PlexItem>) {
+        val items = if (alb.isEmpty()) emptyList() else listOf(MainActivity.header("Álbumes")) + alb
+        if (items != albums.items) albums.items = items
+        header.findViewById<TextView>(R.id.info).text = if (alb.size == 1) "1 álbum" else "${alb.size} álbumes"
+    }
+
+    private fun showPopular(pop: List<PlexItem>) {
+        val items = if (pop.isEmpty()) emptyList() else listOf(MainActivity.header("Más escuchadas")) + pop.take(5)
+        if (items != popular.items) popular.items = items
     }
 
     private fun playAll(shuffle: Boolean) {

@@ -4,7 +4,7 @@ import android.app.Application
 import android.content.Context
 import java.util.UUID
 
-class App : Application() {
+class App : Application(), coil.ImageLoaderFactory {
     override fun onCreate() {
         super.onCreate()
         // Si la app se cierra por un error, se guarda para mostrarlo al volver a abrirla.
@@ -25,8 +25,26 @@ class App : Application() {
         Downloads.init(this)
         AudioFx.init(this)
         Loudness.init(this)
+        Snapshot.init(this)
     }
+
+    override fun newImageLoader(): coil.ImageLoader = buildImageLoader()
 }
+
+/**
+ * Carátulas: caché en disco grande y sin respetar las cabeceras de Plex (que no dejan guardar),
+ * así al abrir se ven al instante y también sin conexión.
+ */
+fun App.buildImageLoader() = coil.ImageLoader.Builder(this)
+    .respectCacheHeaders(false)
+    .diskCache {
+        coil.disk.DiskCache.Builder()
+            .directory(java.io.File(filesDir, "caratulas-cache"))
+            .maxSizeBytes(400L * 1024 * 1024)
+            .build()
+    }
+    .memoryCache { coil.memory.MemoryCache.Builder(this).maxSizePercent(0.25).build() }
+    .build()
 
 class Prefs(context: Context) {
     private val sp = context.getSharedPreferences("plex", Context.MODE_PRIVATE)
@@ -94,5 +112,9 @@ class Prefs(context: Context) {
     fun logout() {
         val id = clientId
         sp.edit().clear().putString("clientId", id).apply()
+        Snapshot.clear()
     }
+
+    /** Prefijo de la vista guardada: cada servidor y biblioteca tiene la suya. */
+    fun snap(name: String) = "$serverId-$sectionId-$name"
 }

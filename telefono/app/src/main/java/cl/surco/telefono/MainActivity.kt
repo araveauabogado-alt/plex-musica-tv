@@ -196,7 +196,7 @@ class MainActivity : BaseActivity() {
             banner.setOnClickListener(null)
             banner.text = "Sin conexión con el servidor. Lo descargado se puede escuchar."
             banner.visibility = View.VISIBLE
-            if (tab != 3) showTab(3)
+            if (tab != 3 && tabEmpty()) showTab(3)
             return
         }
         offline = false
@@ -265,7 +265,7 @@ class MainActivity : BaseActivity() {
         lifecycleScope.launch {
             if (!connected) {
                 if (offline) {
-                    showMessage("Sin conexión con el servidor.")
+                    if (tabEmpty()) showMessage("Sin conexión con el servidor.")
                     return@launch
                 }
                 return@launch // connect() vuelve a llamar a showTab al terminar
@@ -283,15 +283,31 @@ class MainActivity : BaseActivity() {
 
     // ---------- Inicio ----------
 
-    private fun loadHome() = launchOnline {
-        setLoading(true)
+    /** La pestaña actual no tiene nada a la vista (ni siquiera lo guardado de la última vez). */
+    private fun tabEmpty() = when (tab) {
+        0 -> shelfAdapter.shelves.isEmpty()
+        1 -> libraryAdapter.items.isEmpty()
+        else -> true
+    }
+
+    private fun loadHome() {
+        lifecycleScope.launch {
+            // Primero lo de la última vez, al instante; luego se actualiza desde Plex.
+            if (shelfAdapter.shelves.isEmpty()) Snapshot.shelves(prefs.snap("inicio"))?.let { shelfAdapter.shelves = it }
+            refreshHome()
+        }
+    }
+
+    private fun refreshHome() = launchOnline {
+        val showing = shelfAdapter.shelves.isNotEmpty()
+        if (!showing) setLoading(true)
         val sec = Plex.section()
         val shelves = mutableListOf<Shelf>()
         suspend fun add(title: String, load: suspend () -> List<PlexItem>) {
             val items = try { load() } catch (e: CancellationException) { throw e } catch (e: Exception) { emptyList() }
             if (items.isNotEmpty()) {
                 shelves += Shelf(title, items)
-                shelfAdapter.shelves = shelves.toList()
+                if (!showing) shelfAdapter.shelves = shelves.toList()
             }
         }
         add("Escuchado recientemente") { Plex.recentlyPlayed(sec) }
@@ -301,7 +317,10 @@ class MainActivity : BaseActivity() {
         add("Listas") { Plex.playlists() }
         setLoading(false)
         homeLoaded = true
-        if (shelves.isEmpty()) showMessage("No hay nada aquí todavía.")
+        if (shelves.isNotEmpty()) {
+            if (shelves != shelfAdapter.shelves) shelfAdapter.shelves = shelves.toList()
+            Snapshot.saveShelves(prefs.snap("inicio"), shelves)
+        } else if (!showing) showMessage("No hay nada aquí todavía.")
     }
 
     private inner class ShelfAdapter : RecyclerView.Adapter<ShelfAdapter.VH>() {
@@ -384,22 +403,42 @@ class MainActivity : BaseActivity() {
             }
         }
 
-    private fun loadLibrary() = launchOnline {
-        val sort = if (libraryKind == 0 && prefs.albumSort == "year:desc") "titleSort" else prefs.albumSort
+    private fun librarySort() = if (libraryKind == 0 && prefs.albumSort == "year:desc") "titleSort" else prefs.albumSort
+
+    private fun loadLibrary() {
+        val sort = librarySort()
         val key = "$libraryKind|$sort"
-        val cached = libraryCache[key]
-        if (cached == null) {
-            libraryAdapter.items = emptyList()
-            setLoading(true)
+        libraryCache[key]?.let {
+            showLibrary(it, sort, top = true)
+            return
         }
-        val items = cached ?: when (libraryKind) {
+        lifecycleScope.launch {
+            // Lo de la última vez al instante; Plex lo actualiza detrás.
+            val saved = Snapshot.items(prefs.snap("biblioteca-$libraryKind-$sort"))
+            if (saved != null) showLibrary(saved, sort, top = true) else libraryAdapter.items = emptyList()
+            refreshLibrary(key, sort, saved != null)
+        }
+    }
+
+    private fun refreshLibrary(key: String, sort: String, showing: Boolean) = launchOnline {
+        val kind = libraryKind
+        if (!showing) setLoading(true)
+        val items = when (kind) {
             0 -> Plex.artists(sort)
             1 -> Plex.albums(sort)
             else -> Plex.playlists()
-        }.also { libraryCache[key] = it }
+        }
+        libraryCache[key] = items
+        Snapshot.saveItems(prefs.snap("biblioteca-$kind-$sort"), items)
         setLoading(false)
+        if (kind != libraryKind || sort != librarySort()) return@launchOnline
+        if (items != libraryAdapter.items) showLibrary(items, sort, top = !showing)
+    }
+
+    private fun showLibrary(items: List<PlexItem>, sort: String, top: Boolean) {
+        showMessage(null)
         libraryAdapter.items = items
-        libraryList.scrollToPosition(0)
+        if (top) libraryList.scrollToPosition(0)
         buildLetters(items, sort == "titleSort" && libraryKind != 2)
         if (items.isEmpty()) showMessage("No hay nada aquí.")
     }

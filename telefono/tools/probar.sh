@@ -133,6 +133,16 @@ adb shell input swipe 160 560 160 120 400
 shot eq-abajo 2
 crash
 
+# Caché: sin servidor, al abrir debe verse lo de la última vez.
+adb shell am force-stop $PKG
+pkill -f plex_falso.py || true
+sleep 1
+adb shell am start -W -n $PKG/.MainActivity
+shot cache-inicio-sin-servidor 3
+adb shell am start -W -n $PKG/.MainActivity --ei tab 1
+shot cache-biblioteca-sin-servidor 3
+crash
+
 adb logcat -d > prueba/logcat.txt
 echo "=== ERRORES ==="
 grep -n -A40 "FATAL EXCEPTION" prueba/logcat.txt | head -150 || true

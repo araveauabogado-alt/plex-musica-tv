@@ -60,37 +60,46 @@ class AlbumActivity : ListScreen() {
     }
 
     private fun load(header: View) {
-        loading.visibility = View.VISIBLE
         lifecycleScope.launch {
+            val snap = Plex.prefs.snap("album-${item.ratingKey.ifEmpty { item.key }}")
+            // La última vez que se abrió, al instante (también sin conexión).
+            if (downloadedKey == null) Snapshot.items(snap)?.takeIf { it.isNotEmpty() }?.let { render(header, it) }
+            if (tracks.isEmpty()) loading.visibility = View.VISIBLE
             try {
-                tracks = if (downloadedKey != null) {
+                val fresh = if (downloadedKey != null) {
                     Downloads.completed().filter { it.parentRatingKey == downloadedKey }
                         .sortedWith(compareBy<PlexItem> { it.parentIndex }.thenBy { it.index })
                 } else {
                     Plex.items(item.key).filter { it.type == "track" }
                 }
-                adapter.items = tracks
-                adapter.downloaded = Downloads.completedKeys()
-                val total = tracks.sumOf { it.duration }
-                val first = tracks.firstOrNull()
-                val parts = mutableListOf<String>()
-                if (item.year.isNotEmpty()) parts += item.year
-                parts += "${tracks.size} canciones"
-                if (total > 0) parts += Ui.time(total)
-                if (first != null && first.codec.isNotEmpty()) parts += Plex.formatAudio(first.codec, 0)
-                header.findViewById<TextView>(R.id.info).text = parts.joinToString(" · ")
-                val allDown = tracks.isNotEmpty() && tracks.all { it.ratingKey in adapter.downloaded }
-                header.findViewById<ImageView>(R.id.download).apply {
-                    setImageResource(if (allDown) R.drawable.ic_downloaded else R.drawable.ic_download)
-                    if (allDown) imageTintList = android.content.res.ColorStateList.valueOf(Accent.color)
-                }
-                if (tracks.isEmpty()) showMessage("No hay canciones.")
+                if (fresh != tracks || tracks.isEmpty()) render(header, fresh)
+                if (downloadedKey == null && fresh.isNotEmpty()) Snapshot.saveItems(snap, fresh)
+                if (fresh.isEmpty()) showMessage("No hay canciones.")
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                showMessage("No se pudo cargar: ${e.message}")
+                if (tracks.isEmpty()) showMessage("No se pudo cargar: ${e.message}")
             }
             loading.visibility = View.GONE
+        }
+    }
+
+    private suspend fun render(header: View, list: List<PlexItem>) {
+        tracks = list
+        adapter.items = tracks
+        adapter.downloaded = Downloads.completedKeys()
+        val total = tracks.sumOf { it.duration }
+        val first = tracks.firstOrNull()
+        val parts = mutableListOf<String>()
+        if (item.year.isNotEmpty()) parts += item.year
+        parts += "${tracks.size} canciones"
+        if (total > 0) parts += Ui.time(total)
+        if (first != null && first.codec.isNotEmpty()) parts += Plex.formatAudio(first.codec, 0)
+        header.findViewById<TextView>(R.id.info).text = parts.joinToString(" · ")
+        val allDown = tracks.isNotEmpty() && tracks.all { it.ratingKey in adapter.downloaded }
+        header.findViewById<ImageView>(R.id.download).apply {
+            setImageResource(if (allDown) R.drawable.ic_downloaded else R.drawable.ic_download)
+            if (allDown) imageTintList = android.content.res.ColorStateList.valueOf(Accent.color)
         }
     }
 
