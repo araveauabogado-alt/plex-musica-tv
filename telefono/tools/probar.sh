@@ -81,6 +81,13 @@ crash
 sleep 50
 shot 8-tras-fundido 1
 crash
+echo "=== DESLIZAR ==="
+adb shell dumpsys media_session | grep -m2 "description=" 
+adb shell input swipe 290 230 30 230 150
+sleep 3
+adb shell dumpsys media_session | grep -m2 "description="
+shot 8b-tras-deslizar 1
+crash
 adb shell am start -W -n $PKG/.MainActivity --ei tab 3
 shot 9-descargas 4
 
