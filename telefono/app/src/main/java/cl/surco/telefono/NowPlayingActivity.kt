@@ -145,9 +145,30 @@ class NowPlayingActivity : BaseActivity() {
                     close()
                     return true
                 }
+                // Deslizar a la izquierda o a la derecha (fuera de la onda) cambia de canción.
+                val sx = ev.rawX - downX
+                if (!downOnWave && dx > Ui.dp(this, 90) && kotlin.math.abs(dy) < dx / 2) {
+                    swipeTrack(sx < 0)
+                    val cancel = MotionEvent.obtain(ev).apply { action = MotionEvent.ACTION_CANCEL }
+                    super.dispatchTouchEvent(cancel)
+                    cancel.recycle()
+                    return true
+                }
             }
         }
         return super.dispatchTouchEvent(ev)
+    }
+
+    private fun swipeTrack(next: Boolean) {
+        val c = controller ?: return
+        if (next && !c.hasNextMediaItem()) return
+        val w = cover.width.toFloat().coerceAtLeast(1f)
+        cover.animate().translationX(if (next) -w else w).alpha(0f).setDuration(140).withEndAction {
+            if (next) c.seekToNextMediaItem()
+            else if (c.hasPreviousMediaItem()) c.seekToPreviousMediaItem() else c.seekTo(0)
+            cover.translationX = if (next) w * 0.4f else -w * 0.4f
+            cover.animate().translationX(0f).alpha(1f).setDuration(180).start()
+        }.start()
     }
 
     override fun onStart() {

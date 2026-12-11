@@ -120,6 +120,21 @@ class SettingsActivity : BaseActivity() {
         }
         loadDownloadInfo()
 
+        // Caché (carátulas y última vista guardada)
+        findViewById<View>(R.id.cacheClear).setOnClickListener {
+            AlertDialog.Builder(this)
+                .setMessage("¿Borrar la caché? Las carátulas y pantallas se volverán a cargar desde Plex. Las descargas, ondas y ajustes se mantienen.")
+                .setPositiveButton("Borrar") { _, _ ->
+                    lifecycleScope.launch {
+                        Cache.clear(this@SettingsActivity)
+                        loadCacheInfo()
+                    }
+                }
+                .setNegativeButton("Cancelar", null)
+                .show()
+        }
+        loadCacheInfo()
+
         // Plex
         findViewById<TextView>(R.id.serverInfo).text = "Servidor: ${Plex.prefs.serverName ?: "—"}"
         findViewById<View>(R.id.changeLibrary).setOnClickListener { v -> pickLibrary(v) }
@@ -150,6 +165,14 @@ class SettingsActivity : BaseActivity() {
         findViewById<TextView>(R.id.notifInfo).text = if (on)
             "Activadas: mientras suena, el reproductor aparece en la cortina y en la pantalla de bloqueo."
         else "Desactivadas: sin ellas no aparece el reproductor en la cortina ni en la pantalla de bloqueo."
+    }
+
+    private fun loadCacheInfo() {
+        lifecycleScope.launch {
+            val mb = Cache.bytes(this@SettingsActivity) / (1024.0 * 1024.0)
+            findViewById<TextView>(R.id.cacheInfo).text =
+                "Carátulas y pantallas guardadas para abrir al instante: " + if (mb >= 1024) String.format("%.1f GB", mb / 1024) else String.format("%.1f MB", mb)
+        }
     }
 
     private fun loadDownloadInfo() {

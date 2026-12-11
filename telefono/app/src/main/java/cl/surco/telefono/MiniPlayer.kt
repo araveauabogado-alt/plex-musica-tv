@@ -40,12 +40,31 @@ class MiniPlayer(private val activity: Activity, root: View) {
     init {
         card.setOnClickListener { openNowPlaying() }
         var downY = 0f
+        var downX = 0f
         card.setOnTouchListener { v, e ->
             when (e.actionMasked) {
-                android.view.MotionEvent.ACTION_DOWN -> downY = e.rawY
-                android.view.MotionEvent.ACTION_UP -> if (downY - e.rawY > Ui.dp(activity, 40)) {
-                    openNowPlaying()
-                    return@setOnTouchListener true
+                android.view.MotionEvent.ACTION_DOWN -> {
+                    downY = e.rawY
+                    downX = e.rawX
+                }
+                android.view.MotionEvent.ACTION_UP -> {
+                    val dx = e.rawX - downX
+                    val dy = downY - e.rawY
+                    if (dy > Ui.dp(activity, 40) && kotlin.math.abs(dx) < dy) {
+                        openNowPlaying()
+                        v.isPressed = false
+                        return@setOnTouchListener true
+                    }
+                    // Deslizar a la izquierda: siguiente; a la derecha: anterior.
+                    if (kotlin.math.abs(dx) > Ui.dp(activity, 60) && kotlin.math.abs(dy) < kotlin.math.abs(dx) / 2) {
+                        val c = controller
+                        if (c != null) {
+                            if (dx < 0) { if (c.hasNextMediaItem()) c.seekToNextMediaItem() }
+                            else if (c.hasPreviousMediaItem()) c.seekToPreviousMediaItem() else c.seekTo(0)
+                        }
+                        v.isPressed = false
+                        return@setOnTouchListener true
+                    }
                 }
             }
             false

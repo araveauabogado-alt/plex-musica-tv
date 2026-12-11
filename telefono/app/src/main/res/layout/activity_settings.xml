@@ -238,6 +238,11 @@
             <TextView android:id="@+id/dlInfo" style="@style/Sub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" />
             <TextView android:id="@+id/dlClear" style="@style/PillButton.Ghost" android:layout_marginTop="10dp" android:text="Borrar todas las descargas" />
 
+            <!-- Caché -->
+            <TextView style="@style/Section" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="28dp" android:text="Caché" />
+            <TextView android:id="@+id/cacheInfo" style="@style/Sub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textSize="12sp" />
+            <TextView android:id="@+id/cacheClear" style="@style/PillButton.Ghost" android:layout_marginTop="10dp" android:text="Borrar caché" />
+
             <!-- Cuenta -->
             <TextView style="@style/Section" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="28dp" android:text="Plex" />
             <TextView android:id="@+id/serverInfo" style="@style/Body" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" />
