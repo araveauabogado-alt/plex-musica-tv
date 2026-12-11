@@ -86,7 +86,7 @@ adb shell dumpsys media_session | grep -m2 "description="
 adb shell uiautomator dump /sdcard/ui.xml >/dev/null; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null
 y=$(python3 -c "import re;x=open('/tmp/ui.xml',encoding='utf-8').read();m=re.search(r'miniCard\"[^>]*bounds=\"\[\d+,(\d+)\]\[\d+,(\d+)\]',x);print((int(m.group(1))+int(m.group(2)))//2 if m else 285)")
 echo "mini y=$y"
-adb shell input swipe 250 $y 40 $y 150
+adb shell input swipe 180 $y 20 $y 150
 sleep 4
 adb shell dumpsys media_session | grep -m2 "description="
 shot 8b-tras-deslizar 1
