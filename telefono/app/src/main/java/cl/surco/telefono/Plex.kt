@@ -482,6 +482,20 @@ object Plex {
             "&url=${Uri.encode(thumb)}&X-Plex-Token=${prefs.serverToken}"
     }
 
+    /**
+     * Carátula para el Chromecast: JPEG de tamaño moderado. Las carátulas incrustadas en FLAC
+     * suelen ser PNG enormes y el Chromecast se demora o no alcanza a mostrarlas.
+     */
+    fun castArtUrl(thumb: String?): String? = thumbUrl(thumb, 500)?.let { "$it&format=jpeg&quality=90" }
+
+    /** Pide la carátula una vez para que Plex la deje preparada antes de que la pida el Chromecast. */
+    suspend fun warm(url: String) = withContext(Dispatchers.IO) {
+        try {
+            http.newCall(Request.Builder().url(url).build()).execute().close()
+        } catch (_: Exception) {
+        }
+    }
+
     fun streamUrl(partKey: String): String =
         "${prefs.serverUri}$partKey?X-Plex-Token=${prefs.serverToken}"
 }

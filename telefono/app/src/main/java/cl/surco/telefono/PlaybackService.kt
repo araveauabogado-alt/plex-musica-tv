@@ -46,6 +46,7 @@ class PlaybackService : MediaLibraryService() {
     private var castPlayer: androidx.media3.cast.CastPlayer? = null
     /** Elementos originales (con datos de Surco) de lo que se mandó al Chromecast. */
     private val castOriginals = HashMap<String, MediaItem>()
+    private val warmed = HashSet<String>()
     private val scope = MainScope()
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var tree: AutoTree
@@ -226,7 +227,9 @@ class PlaybackService : MediaLibraryService() {
         castOriginals[item.mediaId] = original
         val base = resolve(original)
         val extras = original.mediaMetadata.extras
-        val art = Plex.thumbUrl(extras?.getString("thumb"), 600)?.let { Uri.parse(it) }
+        val artUrl = Plex.castArtUrl(extras?.getString("thumb"))
+        artUrl?.let { u -> if (warmed.size < 200 && warmed.add(u)) scope.launch { Plex.warm(u) } }
+        val art = artUrl?.let { Uri.parse(it) }
         return base.buildUpon()
             .setMimeType(mimeOf(extras?.getString("codec")))
             .setMediaMetadata(original.mediaMetadata.buildUpon().setArtworkUri(art).build())
