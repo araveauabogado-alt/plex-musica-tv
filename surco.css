@@ -1,0 +1,14 @@
+/* BIZ UDPGothic (SIL Open Font License, ver OFL-BIZ-UDPGothic.txt) */
+@font-face { font-family: "BIZ UDPGothic"; src: url("biz_regular.ttf") format("truetype"); font-weight: 400; }
+@font-face { font-family: "BIZ UDPGothic"; src: url("biz_bold.ttf") format("truetype"); font-weight: 700; }
+
+body { margin: 0; background: #0E0F11; }
+
+cast-media-player {
+  --font-family: "BIZ UDPGothic", "Noto Sans CJK JP", sans-serif;
+  --logo-image: url("logotipo.png");
+  --splash-image: url("logotipo.png");
+  --splash-size: 30%;
+  --progress-color: #E5A00D;
+  --theme-hue: 40;
+}
