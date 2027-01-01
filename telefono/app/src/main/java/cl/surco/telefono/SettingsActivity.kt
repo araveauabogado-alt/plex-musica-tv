@@ -97,6 +97,14 @@ class SettingsActivity : BaseActivity() {
         for ((i, v) in norms) findViewById<View>(i).isSelected = AudioFx.norm == v
         findViewById<View>(R.id.eqOpen).setOnClickListener { startActivity(Intent(this, EqualizerActivity::class.java)) }
 
+        // Chromecast: receptor propio o estándar
+        val casts = mapOf(R.id.castSurco to "surco", R.id.castStd to "standard")
+        for ((id, value) in casts) findViewById<View>(id).setOnClickListener {
+            CastOptionsProvider.setMode(this, value)
+            for ((i, v) in casts) findViewById<View>(i).isSelected = CastOptionsProvider.mode(this) == v
+        }
+        for ((i, v) in casts) findViewById<View>(i).isSelected = CastOptionsProvider.mode(this) == v
+
         // Descargas
         findViewById<SwitchCompat>(R.id.wifi).apply {
             isChecked = Plex.prefs.wifiOnly
