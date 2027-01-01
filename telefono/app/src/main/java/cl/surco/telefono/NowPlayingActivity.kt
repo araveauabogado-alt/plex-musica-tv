@@ -73,6 +73,7 @@ class NowPlayingActivity : BaseActivity() {
         setContentView(R.layout.activity_now_playing)
         root = findViewById(R.id.npRoot)
         root.background = gradient
+        Ui.setupCast(findViewById(R.id.cast))
         cover = findViewById(R.id.cover)
         cover.clipToOutline = true
         title = findViewById(R.id.title)

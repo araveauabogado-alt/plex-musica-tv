@@ -59,6 +59,17 @@ object Ui {
         }
     }
 
+    /** Botón de Google Cast (se oculta si el teléfono no tiene los servicios de Google). */
+    fun setupCast(button: androidx.mediarouter.app.MediaRouteButton?) {
+        button ?: return
+        try {
+            com.google.android.gms.cast.framework.CastButtonFactory.setUpMediaRouteButton(button.context.applicationContext, button)
+            button.visibility = android.view.View.VISIBLE
+        } catch (e: Exception) {
+            button.visibility = android.view.View.GONE
+        }
+    }
+
     fun toast(ctx: Context, text: String) = Toast.makeText(ctx, text, Toast.LENGTH_SHORT).show()
 
     /** Abre artista, álbum o lista; una canción suelta se reproduce. */

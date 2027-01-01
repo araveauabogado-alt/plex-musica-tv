@@ -37,6 +37,12 @@
                 android:textColor="@color/sub"
                 android:textSize="12sp" />
 
+            <androidx.mediarouter.app.MediaRouteButton
+                android:id="@+id/cast"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:visibility="gone" />
+
             <ImageView
                 android:id="@+id/more"
                 style="@style/IconButton"

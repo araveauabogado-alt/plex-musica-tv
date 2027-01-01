@@ -2,6 +2,7 @@ package cl.surco.telefono
 
 import android.app.PendingIntent
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -42,6 +43,9 @@ class PlaybackService : MediaLibraryService() {
     private var session: MediaLibrarySession? = null
     private lateinit var player: ExoPlayer
     private lateinit var fader: ExoPlayer
+    private var castPlayer: androidx.media3.cast.CastPlayer? = null
+    /** Elementos originales (con datos de Surco) de lo que se mandó al Chromecast. */
+    private val castOriginals = HashMap<String, MediaItem>()
     private val scope = MainScope()
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var tree: AutoTree
@@ -57,7 +61,12 @@ class PlaybackService : MediaLibraryService() {
         }
     }
 
+    /** El reproductor activo: el del teléfono o el Chromecast. */
+    private val active: Player get() = session?.player ?: player
+    private val casting: Boolean get() = castPlayer != null && session?.player === castPlayer
+
     private fun checkScrobble() {
+        val player = active
         val item = player.currentMediaItem ?: return
         if (item.mediaId != trackedId || player.currentMediaItemIndex != trackedIndex) {
             trackedId = item.mediaId
@@ -115,6 +124,7 @@ class PlaybackService : MediaLibraryService() {
         session = MediaLibrarySession.Builder(this, player, LibraryCallback())
             .setSessionActivity(open)
             .build()
+        setupCast()
         setMediaNotificationProvider(
             DefaultMediaNotificationProvider.Builder(this)
                 .setChannelId("reproduccion")
@@ -163,10 +173,78 @@ class PlaybackService : MediaLibraryService() {
         handler.post(fadeTick)
     }
 
+    // ---------- Google Cast ----------
+
+    private fun setupCast() {
+        try {
+            val ctx = com.google.android.gms.cast.framework.CastContext.getSharedInstance(this)
+            val cp = androidx.media3.cast.CastPlayer(ctx)
+            cp.setSessionAvailabilityListener(object : androidx.media3.cast.SessionAvailabilityListener {
+                override fun onCastSessionAvailable() = switchTo(cp)
+                override fun onCastSessionUnavailable() = switchTo(player)
+            })
+            castPlayer = cp
+            if (cp.isCastSessionAvailable) switchTo(cp)
+        } catch (e: Exception) {
+            android.util.Log.w("Surco", "Cast no disponible: ${e.message}")
+        }
+    }
+
+    /** Pasa la cola, la canción y la posición de un reproductor al otro (teléfono ⇄ Chromecast). */
+    private fun switchTo(target: Player) {
+        val s = session ?: return
+        val from = s.player
+        if (from === target) return
+        if (fade.active) fade.cancel()
+        val items = (0 until from.mediaItemCount).map { from.getMediaItemAt(it) }
+        val index = from.currentMediaItemIndex
+        val pos = from.currentPosition.coerceAtLeast(0)
+        val play = from.playWhenReady
+        val shuffle = from.shuffleModeEnabled
+        val repeat = from.repeatMode
+        from.stop()
+        from.clearMediaItems()
+        val mapped = if (target === castPlayer) items.map { castItem(it) }
+        else items.map { resolve(castOriginals[it.mediaId] ?: it) }
+        target.shuffleModeEnabled = shuffle
+        target.repeatMode = repeat
+        if (mapped.isNotEmpty()) {
+            target.setMediaItems(mapped, index.coerceIn(0, mapped.size - 1), pos)
+            target.prepare()
+            target.playWhenReady = play
+        }
+        s.player = target
+        if (target === player) castOriginals.clear()
+    }
+
+    /**
+     * Elemento para el Chromecast: la URL directa de Plex (el equipo la pide él mismo), el tipo
+     * de audio y la carátula como dirección http (la del teléfono es interna).
+     */
+    private fun castItem(item: MediaItem): MediaItem {
+        val original = castOriginals[item.mediaId] ?: item
+        castOriginals[item.mediaId] = original
+        val base = resolve(original)
+        val extras = original.mediaMetadata.extras
+        val art = Plex.thumbUrl(extras?.getString("thumb"), 600)?.let { Uri.parse(it) }
+        return base.buildUpon()
+            .setMimeType(mimeOf(extras?.getString("codec")))
+            .setMediaMetadata(original.mediaMetadata.buildUpon().setArtworkUri(art).build())
+            .build()
+    }
+
+    private fun mimeOf(codec: String?): String = when (codec?.lowercase()) {
+        "flac" -> "audio/flac"
+        "aac", "alac", "mp4a" -> "audio/mp4"
+        "opus", "vorbis", "ogg" -> "audio/ogg"
+        "pcm", "wav" -> "audio/wav"
+        else -> "audio/mpeg"
+    }
+
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = session
 
     override fun onTaskRemoved(rootIntent: Intent?) {
-        if (!player.playWhenReady || player.mediaItemCount == 0) stopSelf()
+        if (!active.playWhenReady || active.mediaItemCount == 0) stopSelf()
     }
 
     override fun onDestroy() {
@@ -176,11 +254,11 @@ class PlaybackService : MediaLibraryService() {
         AudioFx.detach(player)
         AudioFx.detach(fader)
         AudioFx.loader = null
+        castPlayer?.setSessionAvailabilityListener(null)
+        castPlayer?.release()
         fader.release()
-        session?.run {
-            player.release()
-            release()
-        }
+        session?.release()
+        player.release()
         session = null
         super.onDestroy()
     }
@@ -259,7 +337,7 @@ class PlaybackService : MediaLibraryService() {
                 step()
                 return
             }
-            if (!Plex.prefs.fade || !player.isPlaying) return
+            if (casting || !Plex.prefs.fade || !player.isPlaying) return
             if (player.repeatMode == Player.REPEAT_MODE_ONE) return
             val next = player.nextMediaItemIndex
             if (next == C.INDEX_UNSET) return
@@ -437,7 +515,7 @@ class PlaybackService : MediaLibraryService() {
             controller: MediaSession.ControllerInfo,
             mediaItems: MutableList<MediaItem>,
         ): ListenableFuture<MutableList<MediaItem>> = scope.future {
-            mediaItems.map { resolve(it) }.toMutableList()
+            mediaItems.map { if (casting) castItem(resolve(it)) else resolve(it) }.toMutableList()
         }
 
         override fun onSetMediaItems(
@@ -461,7 +539,7 @@ class PlaybackService : MediaLibraryService() {
                 val tracks = try { tree.voice(query) } catch (e: CancellationException) { throw e } catch (e: Exception) { emptyList() }
                 return@future MediaSession.MediaItemsWithStartPosition(tracks.map { PlayerConnection.toMediaItem(it) }, 0, 0L)
             }
-            MediaSession.MediaItemsWithStartPosition(mediaItems.map { resolve(it) }, startIndex, startPositionMs)
+            MediaSession.MediaItemsWithStartPosition(mediaItems.map { if (casting) castItem(resolve(it)) else resolve(it) }, startIndex, startPositionMs)
         }
     }
 

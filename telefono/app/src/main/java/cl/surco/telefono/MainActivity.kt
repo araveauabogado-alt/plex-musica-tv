@@ -68,6 +68,7 @@ class MainActivity : BaseActivity() {
         pages = listOf(findViewById(R.id.home), findViewById(R.id.library), findViewById(R.id.search), findViewById(R.id.downloads))
         navs = listOf(findViewById(R.id.nav0), findViewById(R.id.nav1), findViewById(R.id.nav2), findViewById(R.id.nav3))
         navs.forEachIndexed { i, v -> v.setOnClickListener { showTab(i) } }
+        Ui.setupCast(findViewById(R.id.cast))
         findViewById<View>(R.id.settings).setOnClickListener { startActivity(Intent(this, SettingsActivity::class.java)) }
         findViewById<TextView>(R.id.server).text = prefs.serverName ?: ""
 
