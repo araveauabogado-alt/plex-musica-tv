@@ -5,5 +5,5 @@
     <string name="search_hint">Artista, álbum o canción</string>
     <string name="np_channel">Reproducción</string>
     <!-- ID del receptor de Surco en la consola de Google Cast (vacío = receptor estándar) -->
-    <string name="cast_app_id" translatable="false"></string>
+    <string name="cast_app_id" translatable="false">D6349268</string>
 </resources>
